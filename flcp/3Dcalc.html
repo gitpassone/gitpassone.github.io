@@ -2,633 +2,508 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>福彩3D组选投注计算器</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>彩票投注计算筛选器</title>
     <style>
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-        
-        body {
-            font-family: 'PingFang SC', 'Microsoft YaHei', sans-serif;
-            background: #f5f7fa;
-            color: #333;
-            line-height: 1.6;
-            padding: 15px;
-            min-height: 100vh;
-        }
-        
-        .container {
-            max-width: 800px;
-            margin: 0 auto;
-        }
-        
-        header {
-            text-align: center;
-            padding: 20px 0;
-            margin-bottom: 20px;
-        }
-        
-        header h1 {
-            font-size: 1.8rem;
-            color: #1a2a6c;
-            margin-bottom: 5px;
-        }
-        
-        header p {
-            font-size: 1rem;
-            color: #666;
-        }
-        
-        .card {
-            background: #fff;
-            border-radius: 10px;
-            padding: 20px;
-            margin-bottom: 20px;
-            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-        }
-        
-        .card h2 {
-            color: #1a2a6c;
-            margin-bottom: 15px;
-            padding-bottom: 10px;
-            border-bottom: 1px solid #eee;
-            font-size: 1.3rem;
-        }
-        
-        .input-group {
-            margin-bottom: 15px;
-        }
-        
-        .input-group label {
-            display: block;
-            margin-bottom: 6px;
-            font-weight: 500;
-            color: #444;
-            font-size: 0.95rem;
-        }
-        
-        input, select, button {
-            width: 100%;
-            padding: 12px;
-            border: none;
-            border-radius: 8px;
-            font-size: 15px;
-        }
-        
-        input, select {
-            background: #f8f9fa;
-            border: 1px solid #e0e0e0;
-            margin-bottom: 10px;
-        }
-        
-        input:focus, select:focus {
-            outline: none;
-            border-color: #1a2a6c;
-        }
-        
-        button {
-            background: #1a2a6c;
-            color: white;
-            font-weight: 500;
-            cursor: pointer;
-            margin-top: 5px;
-        }
-        
-        .primary-btn {
-            background: #1a2a6c;
-        }
-        
-        .danger-btn {
-            background: #d63030;
-        }
-        
-        .success-btn {
-            background: #27ae60;
-        }
-        
-        .warning-btn {
-            background: #e67e22;
-        }
-        
-        .purple-btn {
-            background: #8e44ad;
-        }
-        
-        .bet-group {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 15px;
-            margin-bottom: 12px;
-            border-left: 3px solid #1a2a6c;
-        }
-        
-        .bet-group-header {
-            display: flex;
-            justify-content: space-between;
-            align-items: center;
-            margin-bottom: 8px;
-        }
-        
-        .bet-group-header h3 {
-            color: #1a2a6c;
-            font-size: 1rem;
-        }
-        
-        .bet-group-content {
-            font-size: 1rem;
-            color: #333;
-            line-height: 1.6;
-            word-break: break-all;
-        }
-        
-        .bet-group-actions {
-            display: flex;
-            gap: 8px;
-            margin-top: 10px;
-        }
-        
-        .bet-group-actions button {
-            padding: 6px 10px;
-            font-size: 0.85rem;
-        }
-        
-        .total-box {
-            background: #1a2a6c;
-            color: white;
-            padding: 15px;
-            border-radius: 8px;
-            text-align: center;
-            font-size: 1.3rem;
-            font-weight: 600;
-            margin: 15px 0;
-        }
-        
-        .total-box span {
-            color: #FFD700;
-            font-size: 1.4rem;
-        }
-        
-        .summary {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 15px;
-            margin-top: 15px;
-            white-space: pre-wrap;
-            font-family: monospace;
-            font-size: 1rem;
-            line-height: 1.6;
-            max-height: 200px;
-            overflow-y: auto;
-            border: 1px solid #e0e0e0;
-        }
-        
-        .statistics {
-            display: grid;
-            grid-template-columns: repeat(2, 1fr);
-            gap: 12px;
-            margin-top: 15px;
-        }
-        
-        .stat-box {
-            background: #f8f9fa;
-            border-radius: 8px;
-            padding: 12px;
-            text-align: center;
-        }
-        
-        .stat-box h3 {
-            color: #1a2a6c;
-            margin-bottom: 8px;
-            font-size: 1rem;
-        }
-        
-        .digit-count {
-            font-size: 1.1rem;
-            color: #333;
-            min-height: 80px;
-            display: flex;
-            flex-direction: column;
-            justify-content: center;
-        }
-        
-        .digit-item {
-            display: flex;
-            align-items: center;
-            justify-content: space-between;
-            padding: 6px;
-            margin: 4px 0;
-            background: #f0f0f0;
-            border-radius: 6px;
-            font-size: 0.95rem;
-        }
-        
-        .digit-value {
-            display: flex;
-            align-items: center;
-        }
-        
-        .digit-number {
-            width: 26px;
-            height: 26px;
-            background: #1a2a6c;
-            color: white;
-            border-radius: 50%;
-            display: flex;
-            align-items: center;
-            justify-content: center;
-            margin-right: 8px;
-            font-weight: bold;
-            font-size: 0.9rem;
-        }
-        
-        .count-bar {
-            height: 16px;
-            background: #b21f1f;
-            border-radius: 8px;
-            margin-top: 4px;
-        }
-        
-        footer {
-            text-align: center;
-            color: #666;
-            padding: 15px 0;
-            margin-top: 20px;
-            font-size: 0.85rem;
-        }
-        
-        .btn-group {
-            display: flex;
-            gap: 10px;
-            margin-top: 10px;
-        }
-        
-        .btn-group button {
-            flex: 1;
-        }
-        
-        @media (max-width: 600px) {
-            .statistics {
-                grid-template-columns: 1fr;
-            }
-            
-            header h1 {
-                font-size: 1.5rem;
-            }
-            
-            .card {
-                padding: 15px;
-            }
-            
-            .btn-group {
-                flex-direction: column;
-                gap: 8px;
-            }
+        *{box-sizing:border-box;margin:0;padding:0}
+        body{font-family:'PingFang SC','Microsoft YaHei',sans-serif;background:#f5f7fa;color:#333;line-height:1.6;padding:15px;min-height:100vh}
+        .container{max-width:800px;margin:0 auto}
+        header{text-align:center;padding:20px 0 12px;margin-bottom:8px}
+        header h1{font-size:1.8rem;color:#1a2a6c;margin-bottom:5px}
+        header p{font-size:1rem;color:#666}
+        .tabs-container{background:#fff;border-radius:16px 16px 12px 12px;box-shadow:0 2px 8px rgba(0,0,0,0.05);overflow:hidden;margin-bottom:20px}
+        .tab-buttons{display:flex;background:#f0f2f5;border-bottom:1px solid #e0e4e8}
+        .tab-button{flex:1;text-align:center;padding:14px 8px;font-size:1rem;font-weight:600;background:0 0;border:none;cursor:pointer;color:#5a6874;transition:.2s;position:relative}
+        .tab-button.active{color:#1a2a6c;background:#fff}
+        .tab-button.active::after{content:'';position:absolute;bottom:0;left:20%;width:60%;height:3px;background:#1a2a6c;border-radius:3px 3px 0 0}
+        .tab-content{background:#fff;padding:20px}
+        .tab-pane{display:none;animation:fadeIn .2s}
+        .tab-pane.active{display:block}
+        @keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+        .card{background:#fff;border-radius:10px;padding:0}
+        .card h2{color:#1a2a6c;margin-bottom:18px;padding-bottom:10px;border-bottom:1px solid #eee;font-size:1.3rem}
+        .input-group{margin-bottom:15px}
+        .input-group label{display:block;margin-bottom:6px;font-weight:500;color:#444;font-size:.95rem}
+        .batch-area{background:#fef9e6;border-radius:12px;padding:12px;border:1px solid #ffe2b5;margin-bottom:24px}
+        .batch-area label{font-weight:600;color:#b85c00;display:block;margin-bottom:6px}
+        .batch-textarea{width:100%;padding:12px;font-size:14px;border:1px solid #ffd699;border-radius:10px;background:#fffdf7;font-family:monospace;resize:vertical;margin-bottom:10px}
+        .batch-textarea:focus{outline:none;border-color:#e67e22}
+        .hint-text{font-size:.75rem;color:#e67e22;margin-top:5px;text-align:right}
+        .row-two-cols{display:flex;gap:12px;flex-wrap:wrap}
+        .row-two-cols .input-group{flex:1;margin-bottom:0}
+        input,select,button{width:100%;padding:12px;border:none;border-radius:8px;font-size:15px}
+        input,select{background:#f8f9fa;border:1px solid #e0e0e0}
+        input:focus,select:focus{outline:none;border-color:#1a2a6c}
+        button{background:#1a2a6c;color:#fff;font-weight:500;cursor:pointer;margin-top:5px;transition:opacity .2s}
+        button:active{opacity:.85}
+        .primary-btn{background:#1a2a6c}
+        .danger-btn{background:#d63030}
+        .success-btn{background:#27ae60}
+        .warning-btn{background:#e67e22}
+        .purple-btn{background:#8e44ad}
+        .bet-group{background:#f8f9fa;border-radius:8px;padding:15px;margin-bottom:12px;border-left:3px solid #1a2a6c}
+        .bet-group-header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+        .bet-group-header h3{color:#1a2a6c;font-size:1rem}
+        .bet-group-content{font-size:1rem;color:#333;word-break:break-all}
+        .bet-group-actions{display:flex;gap:8px;margin-top:10px}
+        .bet-group-actions button{padding:6px 10px;font-size:.85rem}
+        .total-box{background:#1a2a6c;color:#fff;padding:15px;border-radius:8px;text-align:center;font-size:1.3rem;font-weight:600;margin:15px 0}
+        .total-box span{color:#FFD700;font-size:1.4rem}
+        .summary{background:#f8f9fa;border-radius:8px;padding:15px;margin-top:15px;font-family:monospace;font-size:1rem;line-height:1.6;max-height:200px;overflow-y:auto;border:1px solid #e0e0e0;white-space:pre-wrap}
+        .statistics{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;margin-top:15px}
+        .stat-box{background:#f8f9fa;border-radius:8px;padding:12px;text-align:center}
+        .stat-box h3{color:#1a2a6c;margin-bottom:8px;font-size:1rem}
+        .digit-count{font-size:1.1rem;color:#333;min-height:80px}
+        .digit-item{display:flex;align-items:center;justify-content:space-between;padding:6px;margin:4px 0;background:#f0f0f0;border-radius:6px;font-size:.95rem}
+        .digit-value{display:flex;align-items:center}
+        .digit-number{width:26px;height:26px;background:#1a2a6c;color:#fff;border-radius:50%;display:flex;align-items:center;justify-content:center;margin-right:8px;font-weight:700;font-size:.9rem}
+        .count-bar{height:16px;background:#b21f1f;border-radius:8px;margin-top:4px}
+        footer{text-align:center;color:#666;padding:15px 0;margin-top:20px;font-size:.85rem}
+        .btn-group{display:flex;gap:10px;margin-top:10px}
+        .btn-group button{flex:1}
+        .filter-stats{display:flex;justify-content:space-between;background:#eef2fa;padding:10px 15px;border-radius:8px;margin-bottom:15px;font-weight:500;flex-wrap:wrap;gap:8px}
+        .filter-stats span{color:#1a2a6c;font-weight:700}
+        .filter-table-wrapper{overflow-x:auto;margin:15px 0;border:1px solid #ddd;border-radius:12px;background:#fafafa}
+        .filter-table{width:100%;border-collapse:collapse;background:#fff}
+        .filter-table th,.filter-table td{padding:10px 5px;text-align:center;border:1px solid #ddd;font-size:0.9rem}
+        .filter-table th{background:#e9ecef;font-weight:600;color:#1a2a6c}
+        .filter-table td{cursor:pointer;transition:background .1s}
+        .filter-table td:hover{background:#e6e9f0}
+        .filter-table td.disabled-row{text-decoration:line-through;color:#aaa;background:#f8f8f8}
+        .action-row{display:flex;gap:10px;align-items:center;margin:10px 0}
+        .action-row button{flex:1;margin-top:0}
+        .action-row input{flex:2;margin:0}
+        .copy-preview{background:#f8f9fa;border:1px solid #e0e0e0;border-radius:8px;padding:12px;margin-top:15px;font-family:monospace;font-size:0.85rem;word-break:break-all;white-space:pre-wrap;max-height:150px;overflow-y:auto}
+        .copy-preview:empty{display:none}
+        .copy-preview strong{color:#1a2a6c}
+        @media (max-width:600px){
+            .statistics{grid-template-columns:1fr}
+            header h1{font-size:1.5rem}
+            .tab-content{padding:16px}
+            .btn-group{flex-direction:column;gap:8px}
+            .tab-button{padding:12px 4px;font-size:.95rem}
+            .row-two-cols{flex-direction:column;gap:10px}
+            .action-row{flex-direction:column;gap:10px}
+            .action-row input{width:100%}
+            .filter-table th,.filter-table td{padding:6px 3px;font-size:0.75rem}
         }
     </style>
 </head>
 <body>
-    <div class="container">
-        <header>
-            <h1>彩票助手</h1>
-            <p>简洁实用的投注管理与数字统计工具</p>
-        </header>
-        
-        <!-- 投注管理卡片 -->
-        <div class="card">
-            <h2>投注组管理</h2>
-            
-            <div class="input-group">
-                <label for="numbers">输入投注号码（用空格或逗号分隔）</label>
-                <input type="text" id="numbers" placeholder="例如：123 456 789">
-            </div>
-            
-            <div class="input-group">
-                <label for="betType">投注类型</label>
-                <select id="betType">
-                    <option value="group">组选</option>
-                    <option value="direct">直选</option>
-                </select>
-            </div>
-            
-            <div class="input-group">
-                <label for="multiple">倍数模式</label>
-                <select id="multiple">
-                    <option value="1">一元（1元/注）</option>
-                    <option value="2">一倍（2元/注）</option>
-                </select>
-            </div>
-            
-            <button class="primary-btn" onclick="saveGroup()" id="saveButton">添加投注组</button>
-            
-            <div id="groups" style="margin-top: 20px;"></div>
-            
-            <div class="total-box">
-                总金额：<span id="total">0</span> 元
-            </div>
-            
-            <div class="btn-group">
-                <button class="purple-btn" onclick="removeDuplicates()">去重复号码</button>
-                <button class="success-btn" onclick="generateSummary()">生成汇总信息</button>
-            </div>
-            
-            <div class="summary" id="summary">添加投注组后，点击生成汇总信息按钮...</div>
+<div class="container">
+    <header><h1>彩票投注计算筛选器</h1><p>投注计算 · 号码筛选 · 智能统计</p></header>
+    <div class="tabs-container">
+        <div class="tab-buttons">
+            <button class="tab-button active" data-tab="bet">📋 投注计算</button>
+            <button class="tab-button" data-tab="stats">🔢 数字统计</button>
+            <button class="tab-button" data-tab="filter">🔍 号码筛选</button>
         </div>
-        
-        <!-- 数字统计卡片 -->
-        <div class="card">
-            <h2>数字统计</h2>
-            
-            <div class="input-group">
-                <label for="digitInput">输入数字串（自动提取0-9的数字）</label>
-                <input type="text" id="digitInput" placeholder="例如：123 456 789 012">
-            </div>
-            
-            <button class="warning-btn" onclick="countDigits()">统计数字信息</button>
-            
-            <div class="statistics">
-                <div class="stat-box">
-                    <h3>数字出现次数</h3>
-                    <div class="digit-count" id="digitCountResult">
-                        <div style="color: #888; padding: 15px; text-align: center; font-size: 0.9rem;">
-                            点击统计按钮查看结果<br>
-                            <small>按频率排序，仅显示出现过的数字</small>
-                        </div>
+        <div class="tab-content">
+            <!-- 投注组管理标签页 -->
+            <div id="betTab" class="tab-pane active">
+                <div class="card">
+                    <h2>📌 投注组管理</h2>
+                    <div class="batch-area">
+                        <label>🎲 批量生成组选</label>
+                        <textarea id="batchNumbersInput" class="batch-textarea" rows="3" placeholder="输入多组号码（每行/空格/逗号分隔）"></textarea>
+                        <button class="warning-btn" onclick="batchGenerateGroup()">⚡ 批量处理并添加到投注组</button>
+                        <div class="hint-text">✨ 点击后直接处理，无弹窗且不清空输入框。</div>
                     </div>
+                    <div class="input-group">
+                        <label for="numbers">🎲 手动添加号码（用空格或逗号分隔）</label>
+                        <input type="text" id="numbers" placeholder="输入投注号，例如：123 456 789">
+                    </div>
+                    <div class="row-two-cols">
+                        <div class="input-group"><label for="betType">投注类型</label><select id="betType"><option value="group">组选</option><option value="direct">直选</option></select></div>
+                        <div class="input-group"><label for="multiple">倍数模式</label><select id="multiple"><option value="1">一元（1元/注）</option><option value="2">一倍（2元/注）</option></select></div>
+                    </div>
+                    <button class="primary-btn" onclick="saveGroup()" id="saveButton">添加投注组</button>
+                    <div id="groups" style="margin-top:20px;"></div>
+                    <div class="total-box">总金额：<span id="total">0</span> 元</div>
+                    <div class="btn-group"><button class="purple-btn" onclick="removeDuplicates()">去重复号码</button><button class="success-btn" onclick="generateSummary()">生成汇总信息</button></div>
+                    <div class="summary" id="summary">添加投注组后，点击生成汇总信息按钮...</div>
                 </div>
-                
-                <div class="stat-box">
-                    <h3>未出现数字</h3>
-                    <div class="digit-count" id="missingDigitsResult">
-                        <div style="color: #888; padding: 15px; text-align: center; font-size: 0.9rem;">
-                            点击统计按钮查看结果
-                        </div>
+            </div>
+            <!-- 数字统计标签页 -->
+            <div id="statsTab" class="tab-pane">
+                <div class="card">
+                    <h2>📊 数字统计</h2>
+                    <div class="input-group"><label for="digitInput">输入数字串（正则表达式，自动提取0-9的数字）</label><input type="text" id="digitInput" placeholder="输入需要统计的原文本..."></div>
+                    <button class="warning-btn" onclick="countDigits()">📈 统计数字信息</button>
+                    <div class="statistics">
+                        <div class="stat-box"><h3>🔢 数字出现次数</h3><div class="digit-count" id="digitCountResult"><div style="color:#888;padding:15px;text-align:center;font-size:.9rem;">点击统计按钮查看结果<br><small>按频率排序，仅显示出现过的数字</small></div></div></div>
+                        <div class="stat-box"><h3>❌ 未出现数字</h3><div class="digit-count" id="missingDigitsResult"><div style="color:#888;padding:15px;text-align:center;font-size:.9rem;">点击统计按钮查看结果</div></div></div>
                     </div>
                 </div>
             </div>
+            <!-- 号码筛选标签页 -->
+            <div id="filterTab" class="tab-pane">
+                <div class="card">
+                    <h2>🔍 号码筛选</h2>
+                    <div class="input-group">
+                        <label>📝 输入投注号码（支持空格、逗号、换行分隔）</label>
+                        <textarea id="filterNumbersInput" class="batch-textarea" rows="3" placeholder="输入投注号码..."></textarea>
+                    </div>
+                    <button class="primary-btn" onclick="generateFilterTable()">📊 统计并生成表格（按重复次数排序）</button>
+                    <div class="filter-stats" id="filterStats">
+                        <span>不同 <span id="totalCount">0</span> 个</span>
+                        <span>禁用 <span id="disabledCount">0</span> 个</span>
+                        <span>可用 <span id="remainingCount">0</span> 个</span>
+                        <span>总共 <span id="totalBetCount">0</span> 注</span>
+                    </div>
+                    <div class="filter-table-wrapper">
+                        <table class="filter-table" id="filterTable">
+                            <thead><tr><th style="width:60px">序号</th><th colspan="5">投注号码数据</th></tr></thead>
+                            <tbody id="filterTableBody"></tbody>
+                        </table>
+                    </div>
+                    <div class="action-row">
+                        <button class="success-btn" onclick="copyUnDisabledNumbers()">📋 复制未禁用号码</button>
+                        <input type="number" id="autoRecommendInput" placeholder="抽取注数" step="1" value="0">
+                        <button class="warning-btn" onclick="randomPickAndCopy()">🎲 取随机注数</button>
+                    </div>
+                    <div class="copy-preview" id="copyPreview"></div>
+                    <div class="hint-text">💡 单击任意号码单元格可切换禁用/启用（禁用后显示删除线）；复制未禁用号码会按照每个号码的重复次数输出多个号码（允许重复）；随机抽取从未禁用的不同号码中抽取，每个号码只出现一次（不重复）。</div>
+                </div>
+            </div>
         </div>
-        
-        <footer>
-            <p>© 2023 简洁版彩票助手 | 专注核心功能 | 实用工具</p>
-        </footer>
     </div>
+    <footer><p>© 2026 彩票助手 | 个人娱乐 | 不作为商用</p></footer>
+</div>
+<script>
+    // ---------- 投注组管理 ----------
+    let betGroups = [];
+    let editingIndex = -1;
 
-    <script>
-        let betGroups = [];
-        let editingIndex = -1; // 当前编辑的组索引，-1表示新增
+    function convertToGroupNumber(numStr) {
+        let d = numStr.match(/\d/g);
+        if (!d || d.length < 3) return null;
+        let t = d.slice(0, 3);
+        t.sort((a,b) => a - b);
+        return t.join('');
+    }
 
-        // 保存投注组
-        function saveGroup() {
-            // 获取输入并清洗数据
-            const rawNumbers = document.getElementById('numbers').value.trim();
-            const numbers = rawNumbers.split(/[, ]+/).filter(n => n !== '');
-            
-            if (numbers.length === 0) {
-                alert("请输入有效号码");
-                return;
-            }
+    function addOrMergeGroup(type, multiple, nums) {
+        if (!nums.length) return false;
+        let idx = betGroups.findIndex(g => g.type === type && g.multiple === multiple);
+        let price = multiple === '一元' ? 1 : 2;
+        if (idx !== -1) {
+            betGroups[idx].numbers.push(...nums);
+            betGroups[idx].amount = betGroups[idx].numbers.length * price;
+        } else {
+            betGroups.push({ numbers: nums, type, multiple, amount: nums.length * price });
+        }
+        return true;
+    }
 
-            // 计算金额
-            const multiple = parseInt(document.getElementById('multiple').value);
-            const amount = numbers.length * multiple;
-
-            // 保存或更新投注组
-            if (editingIndex === -1) {
-                betGroups.push({
-                    numbers: numbers,
-                    type: document.getElementById('betType').value === 'group' ? '组选' : '直选',
-                    multiple: document.getElementById('multiple').value === '1' ? '一元' : '一倍',
-                    amount: amount
-                });
-            } else {
-                betGroups[editingIndex] = {
-                    numbers: numbers,
-                    type: document.getElementById('betType').value === 'group' ? '组选' : '直选',
-                    multiple: document.getElementById('multiple').value === '1' ? '一元' : '一倍',
-                    amount: amount
-                };
-                editingIndex = -1; // 重置编辑状态
+    function batchGenerateGroup() {
+        let raw = document.getElementById('batchNumbersInput').value.trim();
+        if (!raw) return;
+        let parts = raw.split(/[\s,]+/).filter(s => s.trim());
+        if (!parts.length) return;
+        let groupNums = [];
+        for (let p of parts) {
+            let c = convertToGroupNumber(p);
+            if (c) groupNums.push(c);
+        }
+        if (!groupNums.length) return;
+        let freq = new Map();
+        for (let gn of groupNums) freq.set(gn, (freq.get(gn) || 0) + 1);
+        let one = [], doub = [];
+        for (let [num, cnt] of freq) {
+            let o = cnt % 2, d = Math.floor(cnt / 2);
+            for (let i = 0; i < o; i++) one.push(num);
+            for (let i = 0; i < d; i++) doub.push(num);
+        }
+        let changed = false;
+        if (one.length) { addOrMergeGroup('组选', '一元', one); changed = true; }
+        if (doub.length) { addOrMergeGroup('组选', '一倍', doub); changed = true; }
+        if (changed) {
+            updateDisplay();
+            if (editingIndex !== -1) {
+                editingIndex = -1;
                 document.getElementById('saveButton').textContent = '添加投注组';
+                document.getElementById('numbers').value = '';
             }
+        }
+    }
 
+    function saveGroup() {
+        let raw = document.getElementById('numbers').value.trim();
+        let nums = raw.split(/[, ]+/).filter(n => n);
+        if (!nums.length) { alert("请输入有效号码"); return; }
+        let mult = parseInt(document.getElementById('multiple').value);
+        let type = document.getElementById('betType').value === 'group' ? '组选' : '直选';
+        let multText = mult === 1 ? '一元' : '一倍';
+        if (editingIndex === -1) {
+            betGroups.push({ numbers: nums, type, multiple: multText, amount: nums.length * mult });
+        } else {
+            betGroups[editingIndex] = { numbers: nums, type, multiple: multText, amount: nums.length * mult };
+            editingIndex = -1;
+            document.getElementById('saveButton').textContent = '添加投注组';
+        }
+        updateDisplay();
+        document.getElementById('numbers').value = '';
+    }
+
+    function editGroup(i) {
+        let g = betGroups[i];
+        document.getElementById('numbers').value = g.numbers.join(' ');
+        document.getElementById('betType').value = g.type === '组选' ? 'group' : 'direct';
+        document.getElementById('multiple').value = g.multiple === '一元' ? '1' : '2';
+        editingIndex = i;
+        document.getElementById('saveButton').textContent = '保存编辑';
+        if (!document.getElementById('betTab').classList.contains('active')) switchTab('bet');
+        document.getElementById('numbers').scrollIntoView({ behavior: 'smooth' });
+    }
+
+    function deleteGroup(i) {
+        if (confirm('确定删除这组投注吗？')) {
+            betGroups.splice(i, 1);
             updateDisplay();
-            document.getElementById('numbers').value = '';
         }
+    }
 
-        // 编辑投注组
-        function editGroup(index) {
-            const group = betGroups[index];
-            document.getElementById('numbers').value = group.numbers.join(' ');
-            document.getElementById('betType').value = group.type === '组选' ? 'group' : 'direct';
-            document.getElementById('multiple').value = group.multiple === '一元' ? '1' : '2';
-            editingIndex = index;
-            document.getElementById('saveButton').textContent = '保存编辑';
-            
-            // 滚动到输入区域
-            document.getElementById('numbers').scrollIntoView({ behavior: 'smooth' });
-        }
-
-        // 删除投注组
-        function deleteGroup(index) {
-            betGroups.splice(index, 1);
-            updateDisplay();
-        }
-
-        // 更新显示
-        function updateDisplay() {
-            // 更新投注组显示
-            const container = document.getElementById('groups');
-            container.innerHTML = betGroups.map((group, index) => `
+    function updateDisplay() {
+        let cont = document.getElementById('groups');
+        if (!betGroups.length) {
+            cont.innerHTML = '<div style="background:#f9f9f9;border-radius:12px;padding:24px;text-align:center;color:#999;">暂无投注组，请添加～</div>';
+        } else {
+            cont.innerHTML = betGroups.map((g,i) => `
                 <div class="bet-group">
-                    <div class="bet-group-header">
-                        <h3>第 ${index + 1} 组</h3>
-                        <div>${group.amount}元</div>
-                    </div>
-                    <div class="bet-group-content">
-                        ${group.numbers.join(' ')}${group.type}${group.multiple}
-                    </div>
-                    <div class="bet-group-actions">
-                        <button class="warning-btn" onclick="editGroup(${index})">编辑</button>
-                        <button class="danger-btn" onclick="deleteGroup(${index})">删除</button>
-                    </div>
+                    <div class="bet-group-header"><h3>📦 第 ${i+1} 组</h3><div style="font-weight:bold;color:#1a2a6c;">${g.amount}元</div></div>
+                    <div class="bet-group-content">${g.numbers.join(' ')} ｜ ${g.type} ${g.multiple}</div>
+                    <div class="bet-group-actions"><button class="warning-btn" onclick="editGroup(${i})">✏️ 编辑</button><button class="danger-btn" onclick="deleteGroup(${i})">🗑️ 删除</button></div>
                 </div>
             `).join('');
-
-            // 更新总金额
-            document.getElementById('total').textContent = betGroups.reduce((sum, group) => sum + group.amount, 0);
         }
+        document.getElementById('total').textContent = betGroups.reduce((s,g) => s + g.amount, 0);
+    }
 
-        // 去重复功能
-        function removeDuplicates() {
-            // 1. 收集所有"组选一倍"的号码
-            const doubleBetNumbers = new Set();
-            betGroups.forEach(group => {
-                if (group.multiple === '一倍' && group.type === '组选') {
-                    group.numbers.forEach(num => doubleBetNumbers.add(num));
-                }
-            });
-            
-            if (doubleBetNumbers.size === 0) {
-                alert("没有找到组选一倍的数据");
-                return;
+    function removeDuplicates() {
+        let doubleSet = new Set();
+        betGroups.forEach(g => { if (g.multiple === '一倍' && g.type === '组选') g.numbers.forEach(n => doubleSet.add(n)); });
+        if (!doubleSet.size) { alert("未找到“组选一倍”数据，无法去重。"); return; }
+        let removed = 0;
+        betGroups.forEach(g => {
+            if (g.multiple === '一元' && g.type === '组选') {
+                let orig = g.numbers.length;
+                g.numbers = g.numbers.filter(n => !doubleSet.has(n));
+                let now = g.numbers.length;
+                if (orig !== now) { g.amount = now * 1; removed += orig - now; }
             }
-            
-            // 2. 从"组选一元"中移除重复号码
-            let removedCount = 0;
-            betGroups.forEach(group => {
-                if (group.multiple === '一元' && group.type === '组选') {
-                    const originalCount = group.numbers.length;
-                    group.numbers = group.numbers.filter(num => !doubleBetNumbers.has(num));
-                    const newCount = group.numbers.length;
-                    
-                    if (originalCount !== newCount) {
-                        group.amount = newCount * 1; // 一元模式，每注1元
-                        removedCount += (originalCount - newCount);
-                    }
-                }
-            });
-            
-            // 3. 移除空组
-            betGroups = betGroups.filter(group => 
-                !(group.multiple === '一元' && group.type === '组选' && group.numbers.length === 0)
-            );
-            
-            // 4. 更新显示
-            updateDisplay();
-            
-            if (removedCount > 0) {
-                alert(`成功移除 ${removedCount} 个重复号码！`);
-            } else {
-                alert("没有找到可移除的重复号码");
-            }
-        }
-
-        // 生成汇总信息
-        function generateSummary() {
-            const summary = document.getElementById('summary');
-            if (betGroups.length === 0) {
-                summary.textContent = "暂无投注数据";
-                return;
-            }
-
-            // 生成汇总信息
-            let result = "福\n";
-            betGroups.forEach(group => {
-                result += `${group.numbers.join(' ')}${group.type}${group.multiple}${group.amount}元\n`;
-            });
-            result += `共${betGroups.reduce((sum, group) => sum + group.amount, 0)}元`;
-
-            summary.textContent = result;
-
-            // 复制到剪贴板
-            copyToClipboard(result);
-        }
-
-        // 复制到剪贴板
-        function copyToClipboard(text) {
-            const textarea = document.createElement('textarea');
-            textarea.value = text;
-            textarea.style.position = 'fixed'; // 防止页面滚动
-            document.body.appendChild(textarea);
-            textarea.select();
-
-            try {
-                const success = document.execCommand('copy');
-                if (success) {
-                    alert("汇总信息已复制到剪贴板！");
-                } else {
-                    alert("复制失败，请手动选择并复制。");
-                }
-            } catch (err) {
-                alert("复制失败，请手动选择并复制。");
-            } finally {
-                document.body.removeChild(textarea);
-            }
-        }
-
-        // 数字统计功能
-        function countDigits() {
-            const digitInput = document.getElementById('digitInput').value.trim();
-            if (!digitInput) {
-                alert("请输入数字串");
-                return;
-            }
-            
-            // 提取所有数字
-            const digits = digitInput.match(/\d/g) || [];
-            
-            // 初始化0-9的计数数组
-            const counts = Array(10).fill(0);
-            
-            // 统计每个数字出现的次数
-            digits.forEach(digit => {
-                const num = parseInt(digit);
-                if (num >= 0 && num <= 9) {
-                    counts[num]++;
-                }
-            });
-            
-            // 创建数字-次数对数组并过滤出现次数为0的数字
-            const digitCounts = [];
-            for (let i = 0; i < 10; i++) {
-                if (counts[i] > 0) {
-                    digitCounts.push({ digit: i, count: counts[i] });
-                }
-            }
-            
-            // 按出现次数从多到少排序（次数相同则按数字从小到大）
-            digitCounts.sort((a, b) => {
-                if (b.count !== a.count) {
-                    return b.count - a.count;
-                }
-                return a.digit - b.digit;
-            });
-            
-            // 显示数字出现次数（仅显示出现过的数字）
-            let countHtml = "";
-            if (digitCounts.length === 0) {
-                countHtml = "<div style='color:#888; padding:15px; text-align:center; font-size:0.9rem;'>没有数字出现</div>";
-            } else {
-                digitCounts.forEach(item => {
-                    countHtml += `
-                        <div class="digit-item">
-                            <div class="digit-value">
-                                <div class="digit-number">${item.digit}</div>
-                                <div>出现次数: ${item.count}</div>
-                            </div>
-                        </div>
-                        <div class="count-bar" style="width: ${Math.min(item.count * 20, 100)}%;"></div>
-                    `;
-                });
-            }
-            document.getElementById('digitCountResult').innerHTML = countHtml;
-            
-            // 找出未出现的数字
-            const missingDigits = [];
-            for (let i = 0; i < 10; i++) {
-                if (counts[i] === 0) {
-                    missingDigits.push(i);
-                }
-            }
-            
-            // 显示未出现数字
-            let missingHtml = "";
-            if (missingDigits.length === 0) {
-                missingHtml = "<div style='color:#27ae60; padding:10px; text-align:center;'>所有数字都出现过</div>";
-            } else {
-                missingHtml = "<div style='display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 10px;'>";
-                missingDigits.forEach(digit => {
-                    missingHtml += `<div class="digit-number" style="background:#d63030;">${digit}</div>`;
-                });
-                missingHtml += "</div>";
-            }
-            document.getElementById('missingDigitsResult').innerHTML = missingHtml;
-        }
-
-        // 初始化显示
+        });
+        betGroups = betGroups.filter(g => !(g.multiple === '一元' && g.type === '组选' && !g.numbers.length));
         updateDisplay();
-    </script>
+        alert(removed ? `✅ 去重完成！移除 ${removed} 个重复号码。` : "ℹ️ 未发现可移除的重复号码");
+    }
+
+    function generateSummary() {
+        if (!betGroups.length) { document.getElementById('summary').textContent = "暂无投注数据"; return; }
+        let lines = ["福"];
+        betGroups.forEach(g => lines.push(`${g.numbers.join(' ')} ${g.type}${g.multiple} ${g.amount}元`));
+        lines.push(`共${betGroups.reduce((s,g) => s + g.amount, 0)}元`);
+        let txt = lines.join('\n');
+        document.getElementById('summary').textContent = txt;
+        copyToClipboard(txt);
+    }
+
+    // ---------- 数字统计 ----------
+    function countDigits() {
+        let val = document.getElementById('digitInput').value.trim();
+        if (!val) { alert("请输入数字串"); return; }
+        let digits = val.match(/\d/g) || [];
+        if (!digits.length) { alert("未检测到数字"); return; }
+        let cnt = Array(10).fill(0);
+        digits.forEach(d => { let n = parseInt(d,10); if (!isNaN(n)) cnt[n]++; });
+        let list = [];
+        for (let i = 0; i < 10; i++) if (cnt[i]) list.push({ digit: i, count: cnt[i] });
+        list.sort((a,b) => b.count !== a.count ? b.count - a.count : a.digit - b.digit);
+        let html = "";
+        if (!list.length) html = "<div style='color:#888;padding:15px;text-align:center;'>没有数字出现</div>";
+        else {
+            let max = Math.max(...list.map(l => l.count), 1);
+            list.forEach(l => {
+                let w = Math.min((l.count / max) * 100, 100);
+                html += `<div class="digit-item"><div class="digit-value"><div class="digit-number">${l.digit}</div><div>出现 ${l.count} 次</div></div><div class="count-bar" style="width:${w}%;background:#2c6e9e;"></div></div>`;
+            });
+        }
+        document.getElementById('digitCountResult').innerHTML = html;
+        let miss = [];
+        for (let i = 0; i < 10; i++) if (!cnt[i]) miss.push(i);
+        let missHtml = "";
+        if (!miss.length) missHtml = "<div style='color:#27ae60;padding:10px;text-align:center;'>🎉 所有数字都出现过！</div>";
+        else {
+            missHtml = "<div style='display:flex;flex-wrap:wrap;justify-content:center;gap:10px;padding:12px 5px;'>";
+            miss.forEach(d => { missHtml += `<div class="digit-number" style="background:#d63030;width:34px;height:34px;font-size:1.1rem;">${d}</div>`; });
+            missHtml += "</div>";
+        }
+        document.getElementById('missingDigitsResult').innerHTML = missHtml;
+    }
+
+    // ---------- 号码筛选 ----------
+    let filterItems = [];   // { number, count, disabled }
+
+    function generateFilterTable() {
+        const raw = document.getElementById('filterNumbersInput').value.trim();
+        if (!raw) { alert("请输入投注号码"); return; }
+        const numbers = raw.split(/[\s,]+/).filter(s => s.trim().length > 0);
+        if (!numbers.length) { alert("未检测到有效号码"); return; }
+        const freq = new Map();
+        for (let num of numbers) freq.set(num, (freq.get(num) || 0) + 1);
+        let items = Array.from(freq.entries()).map(([num, cnt]) => ({ number: num, count: cnt, disabled: false }));
+        items.sort((a,b) => b.count !== a.count ? b.count - a.count : a.number.localeCompare(b.number));
+        filterItems = items;
+        renderFilterTable();
+        updateFilterStats();
+        updateRecommendInput();
+        document.getElementById('copyPreview').innerHTML = '';
+    }
+
+    function renderFilterTable() {
+        const tbody = document.getElementById('filterTableBody');
+        if (!filterItems.length) {
+            tbody.innerHTML = '<tr><td colspan="6" style="text-align:center;padding:20px;">暂无数据，请先统计号码</td></tr>';
+            return;
+        }
+        const rows = [];
+        const itemsPerRow = 5;
+        for (let i = 0; i < filterItems.length; i += itemsPerRow) {
+            let rowHtml = '<tr>';
+            rowHtml += `<td style="font-weight:500;background:#f8f9fa;">${Math.floor(i / itemsPerRow) + 1}</td>`;
+            for (let j = 0; j < itemsPerRow; j++) {
+                const idx = i + j;
+                if (idx < filterItems.length) {
+                    const item = filterItems[idx];
+                    const disabledClass = item.disabled ? 'disabled-row' : '';
+                    rowHtml += `<td class="${disabledClass}" data-number="${item.number}" onclick="toggleDisable('${item.number.replace(/'/g, "\\'")}')">${item.number} (${item.count})</td>`;
+                } else {
+                    rowHtml += '<td style="background:#fafafa;"></td>';
+                }
+            }
+            rowHtml += '</tr>';
+            rows.push(rowHtml);
+        }
+        tbody.innerHTML = rows.join('');
+    }
+
+    function toggleDisable(number) {
+        const idx = filterItems.findIndex(item => item.number === number);
+        if (idx !== -1) {
+            filterItems[idx].disabled = !filterItems[idx].disabled;
+            renderFilterTable();
+            updateFilterStats();
+            updateRecommendInput();
+        }
+    }
+
+    function getTotalActiveBetCount() {
+        return filterItems.reduce((sum, item) => sum + (item.disabled ? 0 : item.count), 0);
+    }
+
+    function updateFilterStats() {
+        const totalUnique = filterItems.length;
+        const disabledCount = filterItems.filter(item => item.disabled).length;
+        const remainingUnique = totalUnique - disabledCount;
+        const activeBetCount = getTotalActiveBetCount();
+        document.getElementById('totalCount').innerText = totalUnique;
+        document.getElementById('disabledCount').innerText = disabledCount;
+        document.getElementById('remainingCount').innerText = remainingUnique;
+        document.getElementById('totalBetCount').innerText = activeBetCount;
+    }
+
+    function updateRecommendInput() {
+        const remainingUnique = filterItems.filter(item => !item.disabled).length;
+        const recommend = Math.floor(remainingUnique / 2) + 2;
+        document.getElementById('autoRecommendInput').value = recommend;
+    }
+
+    function copyUnDisabledNumbers() {
+        const activeBets = [];
+        for (let item of filterItems) {
+            if (!item.disabled) {
+                for (let i = 0; i < item.count; i++) activeBets.push(item.number);
+            }
+        }
+        if (!activeBets.length) { alert("没有未禁用的号码"); return; }
+        const copyText = activeBets.join(' ');
+        copyToClipboard(copyText);
+        document.getElementById('copyPreview').innerHTML = `<strong>📋 复制未禁用号码（共 ${activeBets.length} 注）：</strong><br>${copyText}`;
+    }
+
+    // 修改：从未禁用的不同号码中随机抽取（每个号码只出现一次，不重复）
+    function randomPickAndCopy() {
+        // 获取所有未禁用的不同号码
+        const uniqueActiveNumbers = filterItems.filter(item => !item.disabled).map(item => item.number);
+        if (!uniqueActiveNumbers.length) { alert("没有未禁用的号码，无法随机抽取"); return; }
+        
+        let pickCount = parseInt(document.getElementById('autoRecommendInput').value, 10);
+        if (isNaN(pickCount) || pickCount <= 0) { alert("请输入有效的抽取数量（正整数）"); return; }
+        if (pickCount > uniqueActiveNumbers.length) {
+            pickCount = uniqueActiveNumbers.length;
+            alert(`抽取数量超过可用不同号码数，已自动调整为最大数量 ${pickCount}`);
+        }
+        
+        // Fisher-Yates 洗牌，取前 pickCount 个
+        let shuffled = [...uniqueActiveNumbers];
+        for (let i = shuffled.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [shuffled[i], shuffled[j]] = [shuffled[j], shuffled[i]];
+        }
+        const selected = shuffled.slice(0, pickCount);
+        const copyText = selected.join(' ');
+        copyToClipboard(copyText);
+        document.getElementById('copyPreview').innerHTML = `<strong>🎲 随机抽取 ${pickCount} 个不同号码（共 ${uniqueActiveNumbers.length} 个可用不同号码）：</strong><br>${copyText}`;
+    }
+
+    // ---------- 通用工具 ----------
+    function copyToClipboard(text) {
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(text).then(() => alert("📋 已复制！")).catch(() => fallbackCopy(text));
+        } else {
+            fallbackCopy(text);
+        }
+    }
+    function fallbackCopy(text) {
+        let ta = document.createElement('textarea');
+        ta.value = text;
+        ta.style.position = 'fixed'; ta.style.top = '-1000px';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); alert("📋 已复制！"); } catch(e) { alert("复制失败"); }
+        document.body.removeChild(ta);
+    }
+
+    // ---------- 标签页切换 ----------
+    function switchTab(tabId) {
+        document.querySelectorAll('.tab-button').forEach(btn => btn.classList.remove('active'));
+        document.querySelector(`.tab-button[data-tab="${tabId}"]`).classList.add('active');
+        document.getElementById('betTab').classList.toggle('active', tabId === 'bet');
+        document.getElementById('statsTab').classList.toggle('active', tabId === 'stats');
+        document.getElementById('filterTab').classList.toggle('active', tabId === 'filter');
+    }
+    document.querySelectorAll('.tab-button').forEach(btn => {
+        btn.addEventListener('click', () => switchTab(btn.getAttribute('data-tab')));
+    });
+
+    // 初始化
+    window.addEventListener('DOMContentLoaded', () => {
+        updateDisplay();
+        switchTab('bet');
+    });
+
+    // 全局挂载（供内联onclick调用）
+    window.batchGenerateGroup = batchGenerateGroup;
+    window.saveGroup = saveGroup;
+    window.editGroup = editGroup;
+    window.deleteGroup = deleteGroup;
+    window.removeDuplicates = removeDuplicates;
+    window.generateSummary = generateSummary;
+    window.countDigits = countDigits;
+    window.generateFilterTable = generateFilterTable;
+    window.toggleDisable = toggleDisable;
+    window.copyUnDisabledNumbers = copyUnDisabledNumbers;
+    window.randomPickAndCopy = randomPickAndCopy;
+</script>
 </body>
 </html>
