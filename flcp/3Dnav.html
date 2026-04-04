@@ -1,0 +1,820 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>智能导航中心 · 标签页网格布局</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', system-ui, 'Inter', -apple-system, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(145deg, #eef2f7 0%, #d9e0ec 100%);
+            min-height: 100vh;
+            padding: 24px 20px 40px;
+        }
+
+        /* 主容器 */
+        .nav-app {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 2rem;
+            backdrop-filter: blur(2px);
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            transition: all 0.2s;
+        }
+
+        /* 标签页头部 */
+        .tabs-header {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            background: rgba(255, 255, 255, 0.75);
+            backdrop-filter: blur(8px);
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+            padding: 0 20px;
+            gap: 6px;
+            overflow-x: auto;
+            scrollbar-width: thin;
+        }
+
+        .tab-btn {
+            background: transparent;
+            border: none;
+            padding: 14px 22px;
+            font-size: 0.95rem;
+            font-weight: 600;
+            color: #3a4a6e;
+            cursor: pointer;
+            transition: all 0.2s;
+            border-radius: 20px 20px 0 0;
+            position: relative;
+            white-space: nowrap;
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .tab-btn::before {
+            content: "📁";
+            font-size: 1rem;
+            opacity: 0.7;
+        }
+
+        .tab-btn:hover {
+            background: rgba(41, 121, 255, 0.1);
+            color: #1e4fbd;
+        }
+
+        .tab-btn.active {
+            color: #2979ff;
+            background: rgba(41, 121, 255, 0.15);
+            border-bottom: 3px solid #2979ff;
+        }
+
+        /* 标签页内容区 */
+        .tab-content {
+            padding: 28px 24px;
+            background: rgba(255, 255, 255, 0.85);
+            backdrop-filter: blur(4px);
+            min-height: 520px;
+        }
+
+        /* 链接网格：一行显示3个，自适应 */
+        .links-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            align-items: start;
+        }
+
+        /* 卡片样式 (可拖拽排序) */
+        .link-card {
+            background: white;
+            border-radius: 20px;
+            padding: 18px 14px;
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            box-shadow: 0 5px 12px rgba(0, 0, 0, 0.05);
+            transition: all 0.25s ease;
+            cursor: grab;
+            user-select: none;
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            position: relative;
+            text-decoration: none;
+            color: #1f2a44;
+            backdrop-filter: blur(2px);
+        }
+
+        .link-card:active {
+            cursor: grabbing;
+        }
+
+        .link-card.dragging {
+            opacity: 0.5;
+            cursor: grabbing;
+            background: #e9effa;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .link-card:hover:not(.dragging) {
+            transform: translateY(-4px);
+            background: #2979ff;
+            color: white;
+            box-shadow: 0 20px 25px -12px rgba(41, 121, 255, 0.4);
+            border-color: transparent;
+        }
+
+        /* 序号样式 (保持原有计数风格) */
+        .link-card .card-index {
+            font-weight: 700;
+            font-size: 1.2rem;
+            min-width: 32px;
+            text-align: center;
+            color: #8096b3;
+            background: #f0f2f8;
+            border-radius: 40px;
+            padding: 4px 0;
+            transition: inherit;
+        }
+
+        .link-card:hover .card-index {
+            background: rgba(255,255,255,0.25);
+            color: white;
+        }
+
+        .link-card .card-info {
+            flex: 1;
+            overflow: hidden;
+        }
+
+        .link-card .link-name {
+            font-weight: 600;
+            font-size: 1rem;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        .link-card .link-url {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            white-space: nowrap;
+            overflow: hidden;
+            text-overflow: ellipsis;
+        }
+
+        /* 占位符 (拖拽排序视觉指示器) */
+        .drag-placeholder-grid {
+            background: #2979ff30;
+            border: 2px dashed #2979ff;
+            border-radius: 20px;
+            height: 82px;
+            transition: 0.1s;
+            backdrop-filter: blur(4px);
+        }
+
+        /* 空分组提示 */
+        .empty-group {
+            grid-column: 1 / -1;
+            text-align: center;
+            padding: 48px 20px;
+            color: #7c8aa0;
+            background: #f8fafd;
+            border-radius: 32px;
+            font-size: 0.9rem;
+        }
+
+        /* 编辑面板 (悬浮卡片式) */
+        .editor-panel {
+            background: rgba(255, 255, 255, 0.98);
+            backdrop-filter: blur(12px);
+            border-radius: 28px;
+            padding: 24px 28px;
+            margin-bottom: 28px;
+            box-shadow: 0 20px 35px -12px rgba(0, 0, 0, 0.2);
+            border: 1px solid rgba(255,255,255,0.6);
+            transition: all 0.2s;
+        }
+
+        .editor-panel h2 {
+            font-size: 1.5rem;
+            color: #1f2a44;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .form-row {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 16px;
+            margin-bottom: 20px;
+            align-items: flex-end;
+        }
+
+        .field-group {
+            flex: 1;
+            min-width: 160px;
+        }
+
+        .field-group label {
+            display: block;
+            font-size: 0.75rem;
+            font-weight: 600;
+            text-transform: uppercase;
+            color: #4a5b7a;
+            margin-bottom: 6px;
+            letter-spacing: 0.5px;
+        }
+
+        .field-group input, .field-group select {
+            width: 100%;
+            padding: 12px 14px;
+            border: 1px solid #cfddee;
+            border-radius: 18px;
+            font-size: 0.9rem;
+            background: white;
+            transition: 0.2s;
+        }
+
+        .field-group input:focus, .field-group select:focus {
+            outline: none;
+            border-color: #2979ff;
+            box-shadow: 0 0 0 3px rgba(41,121,255,0.2);
+        }
+
+        .action-buttons {
+            display: flex;
+            gap: 12px;
+            flex-wrap: wrap;
+            margin-top: 8px;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border-radius: 40px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: 0.2s;
+            background: #eef2fa;
+            color: #2c3e66;
+        }
+
+        .btn-primary {
+            background: #2979ff;
+            color: white;
+            box-shadow: 0 4px 8px rgba(41,121,255,0.2);
+        }
+
+        .btn-primary:hover {
+            background: #1e5ed0;
+            transform: translateY(-1px);
+        }
+
+        .btn-outline {
+            background: transparent;
+            border: 1px solid #bdc5d6;
+        }
+
+        .fab {
+            position: fixed;
+            bottom: 30px;
+            right: 30px;
+            width: 56px;
+            height: 56px;
+            border-radius: 28px;
+            background: #2979ff;
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 28px;
+            font-weight: 500;
+            cursor: pointer;
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+            z-index: 1200;
+            transition: all 0.2s;
+            border: none;
+        }
+
+        .fab:hover {
+            background: #1365e0;
+            transform: scale(1.02);
+        }
+
+        @media (max-width: 860px) {
+            .links-grid {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 16px;
+            }
+            .tab-content {
+                padding: 20px 16px;
+            }
+            .tabs-header {
+                padding: 0 12px;
+            }
+            .tab-btn {
+                padding: 10px 16px;
+                font-size: 0.85rem;
+            }
+        }
+
+        @media (max-width: 580px) {
+            .links-grid {
+                grid-template-columns: 1fr;
+            }
+            .form-row {
+                flex-direction: column;
+            }
+        }
+
+        /* 分组操作小图标 */
+        .group-actions {
+            margin-left: auto;
+            display: flex;
+            gap: 8px;
+        }
+        .group-icon-btn {
+            background: transparent;
+            border: none;
+            font-size: 1rem;
+            cursor: pointer;
+            opacity: 0.6;
+            transition: 0.2s;
+            padding: 4px;
+            border-radius: 30px;
+        }
+        .group-icon-btn:hover {
+            opacity: 1;
+            background: rgba(0,0,0,0.05);
+        }
+    </style>
+</head>
+<body>
+
+<div class="nav-app">
+    <!-- 浮动编辑面板 (初始隐藏) -->
+    <div class="editor-panel" id="editorPanel" style="display: none; margin: 20px 20px 0 20px;">
+        <h2>✨ 添加导航 / 分组</h2>
+        <div class="form-row">
+            <div class="field-group">
+                <label>📂 分组名称</label>
+                <input type="text" id="groupName" placeholder="例如: 开发工具" value="开发工具">
+            </div>
+            <div class="field-group">
+                <label>🔗 链接名称</label>
+                <input type="text" id="linkName" placeholder="网站名称">
+            </div>
+            <div class="field-group">
+                <label>🌐 链接地址</label>
+                <input type="url" id="linkUrl" placeholder="https://...">
+            </div>
+            <div class="action-buttons">
+                <button class="btn btn-primary" onclick="addLink()">➕ 添加链接</button>
+                <button class="btn btn-outline" onclick="saveConfig()">💾 保存配置</button>
+            </div>
+        </div>
+        <div style="font-size: 0.75rem; color: #5d6f8f; margin-top: 12px;">💡 提示: 分组不存在会自动创建，链接卡片支持拖拽排序 (同行/跨行均可)</div>
+    </div>
+
+    <!-- 标签页头部容器 -->
+    <div class="tabs-header" id="tabsHeader"></div>
+
+    <!-- 动态内容: 当前激活的标签页面板 -->
+    <div class="tab-content" id="tabContentContainer"></div>
+</div>
+
+<button class="fab" id="fabBtn" aria-label="打开编辑面板">✚</button>
+
+<script>
+    // ---------- 全局数据 ----------
+    let appConfig = { groups: [] };
+    let currentTabIndex = 0;            // 当前激活的标签页索引
+    let dragContext = { 
+        sourceGroupIdx: null, 
+        sourceLinkIdx: null,
+        sourceElement: null 
+    };
+
+    // ---------- 辅助函数 ----------
+    async function loadConfig() {
+        try {
+            const response = await fetch('./zy/data.config');
+            if (!response.ok) throw new Error();
+            appConfig = await response.json();
+            if (!appConfig.groups) appConfig.groups = [];
+        } catch (e) {
+            // 默认示例数据 (展示标签页 & 网格3列)
+            appConfig = {
+                groups: [
+                    {
+                        name: "开发资源",
+                        links: [
+                            { name: "GitHub", url: "https://github.com" },
+                            { name: "MDN Web Docs", url: "https://developer.mozilla.org" },
+                            { name: "Stack Overflow", url: "https://stackoverflow.com" },
+                            { name: "Vue.js 官方", url: "https://vuejs.org" },
+                            { name: "React 中文", url: "https://react.docschina.org" },
+                            { name: "TailwindCSS", url: "https://tailwindcss.com" }
+                        ]
+                    },
+                    {
+                        name: "AI 工具",
+                        links: [
+                            { name: "ChatGPT", url: "https://chat.openai.com" },
+                            { name: "Claude AI", url: "https://claude.ai" },
+                            { name: "Hugging Face", url: "https://huggingface.co" }
+                        ]
+                    },
+                    {
+                        name: "常用文档",
+                        links: [
+                            { name: "菜鸟教程", url: "https://www.runoob.com" },
+                            { name: "印记中文", url: "https://docschina.org" }
+                        ]
+                    }
+                ]
+            };
+        }
+        // 确保每个分组有links数组
+        appConfig.groups = appConfig.groups.filter(g => g && g.name).map(g => {
+            if (!g.links) g.links = [];
+            return g;
+        });
+        if (appConfig.groups.length === 0) {
+            appConfig.groups.push({ name: "我的导航", links: [] });
+        }
+        renderFullUI();
+    }
+
+    // 渲染整个界面: 标签栏 + 当前激活面板
+    function renderFullUI() {
+        renderTabsHeader();
+        renderCurrentTabContent();
+        attachGridDragEvents();   // 每次重新渲染后绑定拖拽事件 (动态)
+    }
+
+    // 渲染顶部标签页按钮
+    function renderTabsHeader() {
+        const header = document.getElementById('tabsHeader');
+        if (!header) return;
+        header.innerHTML = '';
+        appConfig.groups.forEach((group, idx) => {
+            const btn = document.createElement('button');
+            btn.className = 'tab-btn';
+            if (idx === currentTabIndex) btn.classList.add('active');
+            // 显示分组名 + 链接数量徽章
+            btn.innerHTML = `${escapeHtml(group.name)} <span style="font-size:0.7rem; background:rgba(0,0,0,0.1); padding:2px 8px; border-radius:40px;">${group.links.length}</span>`;
+            btn.addEventListener('click', (e) => {
+                e.preventDefault();
+                if (currentTabIndex === idx) return;
+                currentTabIndex = idx;
+                renderFullUI();
+            });
+            header.appendChild(btn);
+        });
+        // 可选: 添加一个快速添加分组的占位(隐形加号，但用户可通过面板添加分组, 也可保留)
+        const addGroupHint = document.createElement('div');
+        addGroupHint.style.marginLeft = 'auto';
+        addGroupHint.style.fontSize = '0.8rem';
+        addGroupHint.style.padding = '0 8px';
+        addGroupHint.style.opacity = '0.7';
+        addGroupHint.innerHTML = '📌 在面板中可新建分组';
+        header.appendChild(addGroupHint);
+    }
+
+    // 渲染当前标签页的网格内容 (一行3个卡片，支持序号)
+    function renderCurrentTabContent() {
+        const container = document.getElementById('tabContentContainer');
+        if (!container) return;
+        const currentGroup = appConfig.groups[currentTabIndex];
+        if (!currentGroup) {
+            container.innerHTML = '<div class="empty-group">⚠️ 分组不存在</div>';
+            return;
+        }
+        const links = currentGroup.links || [];
+        const grid = document.createElement('div');
+        grid.className = 'links-grid';
+        grid.setAttribute('data-group-idx', currentTabIndex);
+        
+        if (links.length === 0) {
+            const emptyDiv = document.createElement('div');
+            emptyDiv.className = 'empty-group';
+            emptyDiv.innerText = '📭 暂无链接，使用右下角 [+] 添加导航项吧';
+            grid.appendChild(emptyDiv);
+        } else {
+            links.forEach((link, linkIdx) => {
+                const card = createLinkCard(link, linkIdx, currentTabIndex, linkIdx);
+                grid.appendChild(card);
+            });
+        }
+        container.innerHTML = '';
+        container.appendChild(grid);
+    }
+
+    // 创建单个卡片 (带序号, 可拖拽)
+    function createLinkCard(link, idx, groupIdx, linkIndex) {
+        const a = document.createElement('a');
+        a.className = 'link-card';
+        a.href = link.url;
+        a.target = '_blank';
+        a.rel = 'noopener noreferrer';
+        a.draggable = true;
+        a.setAttribute('data-link-idx', linkIndex);
+        a.setAttribute('data-group-idx', groupIdx);
+        
+        // 序号span
+        const indexSpan = document.createElement('span');
+        indexSpan.className = 'card-index';
+        indexSpan.innerText = (idx + 1).toString();
+        
+        const infoDiv = document.createElement('div');
+        infoDiv.className = 'card-info';
+        const nameSpan = document.createElement('div');
+        nameSpan.className = 'link-name';
+        nameSpan.innerText = link.name || '未命名';
+        const urlSpan = document.createElement('div');
+        urlSpan.className = 'link-url';
+        urlSpan.innerText = link.url.length > 45 ? link.url.slice(0, 42) + '...' : link.url;
+        infoDiv.appendChild(nameSpan);
+        infoDiv.appendChild(urlSpan);
+        
+        a.appendChild(indexSpan);
+        a.appendChild(infoDiv);
+        
+        // drag 事件绑定
+        a.addEventListener('dragstart', handleDragStart);
+        a.addEventListener('dragend', handleDragEnd);
+        return a;
+    }
+
+    // ---------- 网格拖拽排序核心 (基于坐标精准排序) ----------
+    function handleDragStart(e) {
+        const target = e.target.closest('.link-card');
+        if (!target) return;
+        const groupIdx = parseInt(target.getAttribute('data-group-idx'));
+        const linkIdx = parseInt(target.getAttribute('data-link-idx'));
+        if (isNaN(groupIdx) || isNaN(linkIdx)) return;
+        
+        dragContext.sourceGroupIdx = groupIdx;
+        dragContext.sourceLinkIdx = linkIdx;
+        dragContext.sourceElement = target;
+        target.classList.add('dragging');
+        e.dataTransfer.effectAllowed = 'move';
+        e.dataTransfer.setData('text/plain', '');
+        // 为了拖拽时图标不影响，设置dragimage
+        const dragIcon = document.createElement('div');
+        dragIcon.textContent = '📌';
+        e.dataTransfer.setDragImage(dragIcon, 0, 0);
+    }
+
+    function handleDragEnd(e) {
+        const target = e.target.closest('.link-card');
+        if (target) target.classList.remove('dragging');
+        // 清除所有占位符
+        document.querySelectorAll('.drag-placeholder-grid').forEach(el => el.remove());
+        dragContext = { sourceGroupIdx: null, sourceLinkIdx: null, sourceElement: null };
+    }
+
+    // 获取网格内鼠标悬浮的目标索引 (基于网格布局真实坐标)
+    function getDropTargetIndex(gridContainer, mouseX, mouseY, currentGroupIdx) {
+        const cards = [...gridContainer.querySelectorAll('.link-card:not(.dragging)')];
+        if (cards.length === 0) return 0;
+        
+        // 寻找最佳插入位置 (遍历卡片，比较鼠标相对位置)
+        for (let i = 0; i < cards.length; i++) {
+            const rect = cards[i].getBoundingClientRect();
+            // 如果鼠标精确落在卡片矩形区域内：直接返回该索引（插入其前）
+            if (mouseX >= rect.left && mouseX <= rect.right && mouseY >= rect.top && mouseY <= rect.bottom) {
+                return i;
+            }
+        }
+        
+        // 如果没有直接命中卡片，找到最接近的卡片边缘(水平+垂直综合距离)，决定插前/插后
+        let bestIndex = cards.length;  // 默认末尾
+        let minDistance = Infinity;
+        
+        for (let i = 0; i < cards.length; i++) {
+            const rect = cards[i].getBoundingClientRect();
+            // 计算鼠标到卡片中心点的距离(欧几里得)
+            const centerX = (rect.left + rect.right) / 2;
+            const centerY = (rect.top + rect.bottom) / 2;
+            const distance = Math.hypot(mouseX - centerX, mouseY - centerY);
+            if (distance < minDistance) {
+                minDistance = distance;
+                // 进一步判断插入前还是后: 如果鼠标在卡片左侧或上半部分之前，否则之后
+                const relX = mouseX - rect.left;
+                const relY = mouseY - rect.top;
+                const width = rect.width;
+                const height = rect.height;
+                // 水平方向左半区或者垂直方向上半区 => 之前
+                const isLeftHalf = relX < width / 2;
+                const isTopHalf = relY < height / 2;
+                if (isLeftHalf || isTopHalf) {
+                    bestIndex = i;
+                } else {
+                    bestIndex = i + 1;
+                }
+            }
+        }
+        // 边界保护
+        if (bestIndex < 0) bestIndex = 0;
+        if (bestIndex > cards.length) bestIndex = cards.length;
+        return bestIndex;
+    }
+
+    // 为当前激活的网格容器绑定 dragover / drop 事件 (事件委托方式)
+    function attachGridDragEvents() {
+        const container = document.getElementById('tabContentContainer');
+        if (!container) return;
+        const grid = container.querySelector('.links-grid');
+        if (!grid) return;
+        
+        // 移除旧监听避免重复，使用新监听
+        const newGrid = grid.cloneNode(true);
+        grid.parentNode.replaceChild(newGrid, grid);
+        const finalGrid = newGrid;
+        
+        finalGrid.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            if (dragContext.sourceGroupIdx === null) return;
+            const currentGroupIdx = currentTabIndex;
+            // 仅允许同组内拖拽排序
+            if (dragContext.sourceGroupIdx !== currentGroupIdx) {
+                // 不同组之间不允许移动，可提示但为了简洁，不允许占位
+                return;
+            }
+            const mouseX = e.clientX;
+            const mouseY = e.clientY;
+            const targetIndex = getDropTargetIndex(finalGrid, mouseX, mouseY, currentGroupIdx);
+            
+            // 移除所有占位符
+            const oldPlaceholder = finalGrid.querySelector('.drag-placeholder-grid');
+            if (oldPlaceholder) oldPlaceholder.remove();
+            
+            // 获取所有卡片(不包括占位符)
+            const cards = [...finalGrid.querySelectorAll('.link-card:not(.dragging)')];
+            if (cards.length === 0) return;
+            
+            let insertBeforeElement = null;
+            if (targetIndex < cards.length) {
+                insertBeforeElement = cards[targetIndex];
+            }
+            // 创建占位符
+            const placeholder = document.createElement('div');
+            placeholder.className = 'drag-placeholder-grid';
+            placeholder.style.height = '82px';
+            placeholder.style.minWidth = '180px';
+            placeholder.style.gridColumn = 'span 1';
+            if (insertBeforeElement) {
+                finalGrid.insertBefore(placeholder, insertBeforeElement);
+            } else {
+                finalGrid.appendChild(placeholder);
+            }
+        });
+        
+        finalGrid.addEventListener('drop', (e) => {
+            e.preventDefault();
+            const placeholder = finalGrid.querySelector('.drag-placeholder-grid');
+            if (!placeholder) return;
+            if (dragContext.sourceGroupIdx === null) return;
+            const currentGroup = currentTabIndex;
+            // 只允许同组拖拽
+            if (dragContext.sourceGroupIdx !== currentGroup) {
+                placeholder.remove();
+                return;
+            }
+            
+            // 获取目标位置索引 (基于占位符所在位置)
+            const allCards = [...finalGrid.querySelectorAll('.link-card:not(.dragging)')];
+            const targetIndex = allCards.findIndex(card => card === placeholder.nextElementSibling);
+            let newIndex = targetIndex === -1 ? allCards.length : targetIndex;
+            
+            // 获取源分组和数据
+            const sourceGroup = appConfig.groups[dragContext.sourceGroupIdx];
+            const sourceLink = sourceGroup.links[dragContext.sourceLinkIdx];
+            if (!sourceLink) {
+                placeholder.remove();
+                return;
+            }
+            
+            // 移动数据 (同组内)
+            const groupLinks = appConfig.groups[currentGroup].links;
+            const [movedItem] = groupLinks.splice(dragContext.sourceLinkIdx, 1);
+            // 插入新位置 (newIndex 可能需要修正如果移动后源索引变化)
+            let finalInsertIndex = newIndex;
+            if (dragContext.sourceLinkIdx < newIndex) {
+                finalInsertIndex = newIndex - 1;
+            }
+            groupLinks.splice(finalInsertIndex, 0, movedItem);
+            
+            // 移除占位符
+            placeholder.remove();
+            // 重新渲染界面并保持当前tab
+            renderFullUI();
+            dragContext = { sourceGroupIdx: null, sourceLinkIdx: null, sourceElement: null };
+        });
+        
+        // 避免页面默认图片拖拽
+        finalGrid.addEventListener('dragend', (e) => {
+            const ph = finalGrid.querySelector('.drag-placeholder-grid');
+            if (ph) ph.remove();
+        });
+    }
+    
+    // ---------- 功能函数: 添加链接、保存配置 ----------
+    function addLink() {
+        const groupName = document.getElementById('groupName').value.trim();
+        let linkName = document.getElementById('linkName').value.trim();
+        let linkUrl = document.getElementById('linkUrl').value.trim();
+        
+        if (!groupName) {
+            alert('请填写分组名称');
+            return;
+        }
+        if (!linkName) {
+            alert('请填写链接名称');
+            return;
+        }
+        if (!linkUrl) {
+            alert('请填写链接地址');
+            return;
+        }
+        if (!linkUrl.startsWith('http')) {
+            linkUrl = 'https://' + linkUrl;
+        }
+        
+        let targetGroup = appConfig.groups.find(g => g.name === groupName);
+        if (!targetGroup) {
+            targetGroup = { name: groupName, links: [] };
+            appConfig.groups.push(targetGroup);
+        }
+        targetGroup.links.push({ name: linkName, url: linkUrl });
+        
+        // 清空表单 (保留分组名称可复用)
+        document.getElementById('linkName').value = '';
+        document.getElementById('linkUrl').value = '';
+        // 如果新创建分组，自动切换到新分组
+        const newGroupIdx = appConfig.groups.findIndex(g => g.name === groupName);
+        if (newGroupIdx !== -1) {
+            currentTabIndex = newGroupIdx;
+        }
+        renderFullUI();
+    }
+    
+    function saveConfig() {
+        const data = JSON.stringify(appConfig, null, 2);
+        const blob = new Blob([data], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'data.config';
+        a.click();
+        URL.revokeObjectURL(url);
+        alert('✅ 配置文件已导出 (覆盖 ./zy/data.config 即可持久化)');
+    }
+    
+    // 工具：防XSS
+    function escapeHtml(str) {
+        if (!str) return '';
+        return str.replace(/[&<>]/g, function(m) {
+            if (m === '&') return '&amp;';
+            if (m === '<') return '&lt;';
+            if (m === '>') return '&gt;';
+            return m;
+        });
+    }
+    
+    // 浮动面板控制
+    function initUIEvents() {
+        const fab = document.getElementById('fabBtn');
+        const panel = document.getElementById('editorPanel');
+        fab.addEventListener('click', () => {
+            if (panel.style.display === 'none' || getComputedStyle(panel).display === 'none') {
+                panel.style.display = 'block';
+            } else {
+                panel.style.display = 'none';
+            }
+        });
+    }
+    
+    // 页面启动
+    window.addEventListener('DOMContentLoaded', async () => {
+        await loadConfig();
+        initUIEvents();
+    });
+    
+    // 暴露全局方法供 onclick 使用
+    window.addLink = addLink;
+    window.saveConfig = saveConfig;
+</script>
+</body>
+</html>
