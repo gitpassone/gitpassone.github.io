@@ -78,7 +78,7 @@
             flex: 1;
             padding-right: 8px;
             position: relative;
-            counter-reset: link-counter; /* 新增计数器 */
+            counter-reset: link-counter;
         }
 
         .link-item {
@@ -95,7 +95,6 @@
             z-index: 1;
         }
 
-        /* 新增序号样式 */
         .link-item::before {
             counter-increment: link-counter;
             content: counter(link-counter) ". ";
@@ -141,7 +140,8 @@
             grid-template-columns: 100px 1fr;
         }
 
-        input, button {
+        input,
+        button {
             padding: 10px;
             border: 1px solid #ddd;
             border-radius: 6px;
@@ -163,7 +163,20 @@
         .actions {
             margin-top: 20px;
             display: flex;
+            flex-wrap: wrap;
             gap: 10px;
+        }
+
+        .actions button {
+            flex: 1 1 auto;
+            min-width: 100px;
+        }
+
+        .btn-import {
+            background: #43a047 !important;
+        }
+        .btn-import:hover {
+            background: #388e3c !important;
         }
 
         .fab {
@@ -181,6 +194,12 @@
             cursor: pointer;
             box-shadow: 0 4px 12px rgba(0, 0, 0, 0.2);
             z-index: 1000;
+            font-size: 28px;
+            transition: transform 0.2s;
+        }
+
+        .fab:hover {
+            transform: scale(1.05);
         }
 
         @media (max-width: 768px) {
@@ -191,13 +210,20 @@
                 bottom: 20px;
                 right: 20px;
             }
+            .form-group {
+                grid-template-columns: 1fr;
+            }
+            .actions button {
+                flex: 1 1 100%;
+            }
         }
     </style>
 </head>
 <body>
     <div class="container">
+        <!-- ===== 编辑器面板 ===== -->
         <div class="editor-panel" id="editorPanel">
-            <h2>添加导航项</h2>
+            <h2>📁 管理导航</h2>
             <div class="form-group">
                 <label>分组名称:</label>
                 <input type="text" id="groupName" placeholder="输入新分组名称">
@@ -211,175 +237,288 @@
                 <input type="url" id="linkUrl" placeholder="https://example.com">
             </div>
             <div class="actions">
-                <button onclick="addLink()">添加链接</button>
-                <button onclick="saveConfig()">保存配置</button>
+                <button onclick="addLink()">➕ 添加链接</button>
+                <button class="btn-import" onclick="importConfig()">📥 导入配置</button>
+                <button onclick="saveConfig()">💾 保存配置</button>
             </div>
+            <!-- 文件选择器：不限制后缀名 -->
+            <input type="file" id="fileInput" style="display:none" onchange="handleFileImport(event)">
+            <p style="margin-top:12px; font-size:13px; color:#888;">💡 导入会替换当前所有配置，请先导出备份</p>
         </div>
 
+        <!-- ===== 导航卡片容器 ===== -->
         <div class="nav-groups" id="groupsContainer"></div>
     </div>
 
-    <div class="fab" id="fab">+</div>
+    <!-- ===== 浮动按钮 ===== -->
+    <div class="fab" id="fab" title="管理导航">+</div>
 
-<script>
-let appConfig = { groups: [] };
-let dragData = { sourceIndex: null, groupIndex: null };
+    <script>
+        // ============================================================
+        //  全局状态
+        // ============================================================
+        let appConfig = { groups: [] };
+        let dragData = { sourceIndex: null, groupIndex: null };
 
-async function loadConfig() {
-    try {
-        const response = await fetch('./zy/data.config');
-        if (!response.ok) throw new Error();
-        appConfig = await response.json();
-    } catch {
-        appConfig = {
-            groups: [{
-                name: "默认分组",
-                links: [
-                    {name: "GitHub", url: "https://github.com"},
-                    {name: "MDN文档", url: "https://developer.mozilla.org"}
-                ]
-            }]
-        };
-    }
-    renderNavigation();
-}
-
-function renderNavigation() {
-    const container = document.getElementById('groupsContainer');
-    container.innerHTML = '';
-    
-    appConfig.groups.forEach((group, groupIndex) => {
-        const groupCard = document.createElement('div');
-        groupCard.className = 'group-card';
-        
-        const title = document.createElement('div');
-        title.className = 'group-title';
-        title.textContent = group.name;
-        
-        const linkList = document.createElement('div');
-        linkList.className = 'link-list';
-        
-        group.links.forEach((link, linkIndex) => {
-            const a = document.createElement('a');
-            a.className = 'link-item';
-            a.href = link.url;
-            a.target = '_blank';
-            a.textContent = link.name;
-            a.draggable = true;
-            
-            a.addEventListener('dragstart', (e) => {
-                dragData = { 
-                    sourceIndex: linkIndex,
-                    groupIndex: groupIndex
+        // ============================================================
+        //  加载配置 (从 ./zy/data.config)
+        // ============================================================
+        async function loadConfig() {
+            try {
+                const response = await fetch('./zy/data.config');
+                if (!response.ok) throw new Error();
+                appConfig = await response.json();
+            } catch {
+                appConfig = {
+                    groups: [{
+                        name: "默认分组",
+                        links: [
+                            { name: "GitHub", url: "https://github.com" },
+                            { name: "MDN文档", url: "https://developer.mozilla.org" }
+                        ]
+                    }]
                 };
-                a.classList.add('dragging');
-                e.dataTransfer.effectAllowed = 'move';
-            });
-
-            a.addEventListener('dragend', () => {
-                document.querySelectorAll('.link-item').forEach(item => {
-                    item.classList.remove('dragging');
-                });
-                document.querySelectorAll('.drag-placeholder').forEach(p => p.remove());
-            });
-            
-            linkList.appendChild(a);
-        });
-
-        linkList.addEventListener('dragover', (e) => {
-            e.preventDefault();
-            if (!dragData) return;
-            
-            const afterElement = getDragAfterElement(linkList, e.clientY);
-            const placeholder = document.createElement('div');
-            placeholder.className = 'drag-placeholder';
-            
-            linkList.querySelectorAll('.drag-placeholder').forEach(p => p.remove());
-            
-            if (afterElement) {
-                linkList.insertBefore(placeholder, afterElement);
-            } else {
-                linkList.appendChild(placeholder);
             }
-        });
-
-        linkList.addEventListener('drop', (e) => {
-            e.preventDefault();
-            const placeholder = linkList.querySelector('.drag-placeholder');
-            if (!placeholder || !dragData) return;
-            
-            const newIndex = Array.from(linkList.children)
-                .indexOf(placeholder);
-            
-            const [movedItem] = appConfig.groups[dragData.groupIndex].links.splice(dragData.sourceIndex, 1);
-            group.links.splice(newIndex, 0, movedItem);
-            
-            placeholder.remove();
             renderNavigation();
+        }
+
+        // ============================================================
+        //  渲染导航
+        // ============================================================
+        function renderNavigation() {
+            const container = document.getElementById('groupsContainer');
+            container.innerHTML = '';
+
+            appConfig.groups.forEach((group, groupIndex) => {
+                const groupCard = document.createElement('div');
+                groupCard.className = 'group-card';
+
+                const title = document.createElement('div');
+                title.className = 'group-title';
+                title.textContent = group.name;
+
+                const linkList = document.createElement('div');
+                linkList.className = 'link-list';
+
+                group.links.forEach((link, linkIndex) => {
+                    const a = document.createElement('a');
+                    a.className = 'link-item';
+                    a.href = link.url;
+                    a.target = '_blank';
+                    a.textContent = link.name;
+                    a.draggable = true;
+
+                    a.addEventListener('dragstart', (e) => {
+                        dragData = {
+                            sourceIndex: linkIndex,
+                            groupIndex: groupIndex
+                        };
+                        a.classList.add('dragging');
+                        e.dataTransfer.effectAllowed = 'move';
+                    });
+
+                    a.addEventListener('dragend', () => {
+                        document.querySelectorAll('.link-item').forEach(item => {
+                            item.classList.remove('dragging');
+                        });
+                        document.querySelectorAll('.drag-placeholder').forEach(p => p.remove());
+                    });
+
+                    linkList.appendChild(a);
+                });
+
+                // ---- 拖拽排序事件 ----
+                linkList.addEventListener('dragover', (e) => {
+                    e.preventDefault();
+                    if (!dragData) return;
+
+                    const afterElement = getDragAfterElement(linkList, e.clientY);
+                    const placeholder = document.createElement('div');
+                    placeholder.className = 'drag-placeholder';
+
+                    linkList.querySelectorAll('.drag-placeholder').forEach(p => p.remove());
+
+                    if (afterElement) {
+                        linkList.insertBefore(placeholder, afterElement);
+                    } else {
+                        linkList.appendChild(placeholder);
+                    }
+                });
+
+                linkList.addEventListener('drop', (e) => {
+                    e.preventDefault();
+                    const placeholder = linkList.querySelector('.drag-placeholder');
+                    if (!placeholder || !dragData) return;
+
+                    const newIndex = Array.from(linkList.children).indexOf(placeholder);
+
+                    // 从源分组移除
+                    const [movedItem] = appConfig.groups[dragData.groupIndex].links.splice(dragData.sourceIndex, 1);
+                    // 插入到目标分组
+                    group.links.splice(newIndex, 0, movedItem);
+
+                    placeholder.remove();
+                    renderNavigation();
+                });
+
+                groupCard.appendChild(title);
+                groupCard.appendChild(linkList);
+                container.appendChild(groupCard);
+            });
+        }
+
+        // ============================================================
+        //  拖拽辅助：计算插入位置
+        // ============================================================
+        function getDragAfterElement(container, y) {
+            const draggableElements = [...container.querySelectorAll('.link-item:not(.dragging)')];
+            return draggableElements.reduce((closest, child) => {
+                const rect = child.getBoundingClientRect();
+                const offset = y - rect.top - rect.height / 2;
+                return offset < 0 && offset > closest.offset ?
+                    { offset: offset, element: child } :
+                    closest;
+            }, { offset: Number.NEGATIVE_INFINITY }).element;
+        }
+
+        // ============================================================
+        //  添加链接
+        // ============================================================
+        function addLink() {
+            const groupName = document.getElementById('groupName').value.trim();
+            const linkName = document.getElementById('linkName').value.trim();
+            let linkUrl = document.getElementById('linkUrl').value.trim();
+
+            if (!groupName || !linkName || !linkUrl) {
+                alert('⚠️ 请填写所有字段');
+                return;
+            }
+
+            if (!/^https?:\/\//i.test(linkUrl)) {
+                linkUrl = 'https://' + linkUrl;
+            }
+
+            let group = appConfig.groups.find(g => g.name === groupName);
+            if (!group) {
+                group = { name: groupName, links: [] };
+                appConfig.groups.push(group);
+            }
+
+            group.links.push({ name: linkName, url: linkUrl });
+
+            document.getElementById('groupName').value = '';
+            document.getElementById('linkName').value = '';
+            document.getElementById('linkUrl').value = '';
+
+            renderNavigation();
+        }
+
+        // ============================================================
+        //  导出配置 (保存为 data.config)
+        // ============================================================
+        function saveConfig() {
+            const data = JSON.stringify(appConfig, null, 2);
+            const blob = new Blob([data], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = 'data.config';
+            a.click();
+            URL.revokeObjectURL(url);
+        }
+
+        // ============================================================
+        //  ★★★ 导入配置（增强容错） ★★★
+        // ============================================================
+        function importConfig() {
+            document.getElementById('fileInput').click();
+        }
+
+        function handleFileImport(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = function(e) {
+                try {
+                    const raw = e.target.result;
+                    const config = JSON.parse(raw);
+
+                    // ---------- 基础结构校验 ----------
+                    if (!config.groups || !Array.isArray(config.groups)) {
+                        throw new Error('配置缺少 "groups" 数组');
+                    }
+
+                    let fixedCount = 0; // 记录修复的链接数
+
+                    // ---------- 遍历分组，修复每个链接 ----------
+                    for (const group of config.groups) {
+                        if (!group.name || typeof group.name !== 'string') {
+                            group.name = '未命名分组';
+                        }
+                        if (!group.links || !Array.isArray(group.links)) {
+                            group.links = [];
+                        }
+
+                        for (const link of group.links) {
+                            // 确保 name 存在
+                            if (typeof link.name !== 'string' || link.name.trim() === '') {
+                                link.name = link.url || '未命名链接';
+                                fixedCount++;
+                            }
+                            // 确保 url 存在
+                            if (typeof link.url !== 'string' || link.url.trim() === '') {
+                                link.url = '#';
+                                fixedCount++;
+                            }
+                            // 自动补全协议（若缺少）
+                            if (!/^https?:\/\//i.test(link.url) && link.url !== '#') {
+                                link.url = 'https://' + link.url;
+                            }
+                        }
+                    }
+
+                    // ---------- 导入成功 ----------
+                    appConfig = config;
+                    renderNavigation();
+
+                    // 清空编辑器输入框
+                    document.getElementById('groupName').value = '';
+                    document.getElementById('linkName').value = '';
+                    document.getElementById('linkUrl').value = '';
+
+                    let msg = `✅ 导入成功！共 ${appConfig.groups.length} 个分组。`;
+                    if (fixedCount > 0) {
+                        msg += `\n⚠️ 自动修复了 ${fixedCount} 个缺失字段的链接（已用默认值补全）。`;
+                    }
+                    alert(msg);
+
+                } catch (err) {
+                    alert('❌ 导入失败：' + err.message + '\n\n请确保文件为有效的 JSON 格式，且包含 "groups" 数组。');
+                }
+            };
+
+            reader.onerror = function() {
+                alert('❌ 读取文件失败，请重试。');
+            };
+
+            reader.readAsText(file);
+
+            // 重置 input，以便重复选择同一文件
+            event.target.value = '';
+        }
+
+        // ============================================================
+        //  初始化
+        // ============================================================
+        window.addEventListener('DOMContentLoaded', () => {
+            loadConfig();
+
+            document.getElementById('fab').addEventListener('click', () => {
+                const panel = document.getElementById('editorPanel');
+                panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
+            });
         });
-
-        groupCard.appendChild(title);
-        groupCard.appendChild(linkList);
-        container.appendChild(groupCard);
-    });
-}
-
-function getDragAfterElement(container, y) {
-    const draggableElements = [...container.querySelectorAll('.link-item:not(.dragging)')];
-    
-    return draggableElements.reduce((closest, child) => {
-        const rect = child.getBoundingClientRect();
-        const offset = y - rect.top - rect.height / 2;
-        return offset < 0 && offset > closest.offset ? 
-            { offset: offset, element: child } : closest;
-    }, { offset: Number.NEGATIVE_INFINITY }).element;
-}
-
-function addLink() {
-    const groupName = document.getElementById('groupName').value;
-    const linkName = document.getElementById('linkName').value;
-    const linkUrl = document.getElementById('linkUrl').value;
-
-    if (!groupName || !linkName || !linkUrl) {
-        alert('请填写所有字段');
-        return;
-    }
-
-    let group = appConfig.groups.find(g => g.name === groupName);
-    if (!group) {
-        group = { name: groupName, links: [] };
-        appConfig.groups.push(group);
-    }
-
-    group.links.push({
-        name: linkName,
-        url: linkUrl.startsWith('http') ? linkUrl : `https://${linkUrl}`
-    });
-
-    document.getElementById('groupName').value = '';
-    document.getElementById('linkName').value = '';
-    document.getElementById('linkUrl').value = '';
-    renderNavigation();
-}
-
-function saveConfig() {
-    const data = JSON.stringify(appConfig, null, 2);
-    const blob = new Blob([data], { type: 'application/json' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'data.config';
-    a.click();
-    URL.revokeObjectURL(url);
-}
-
-window.addEventListener('DOMContentLoaded', () => {
-    loadConfig();
-    document.getElementById('fab').addEventListener('click', () => {
-        const panel = document.getElementById('editorPanel');
-        panel.style.display = panel.style.display === 'none' ? 'block' : 'none';
-    });
-});
-</script>
+    </script>
 </body>
 </html>
