@@ -110,7 +110,7 @@
 	.input{
 		width:100%;
 		padding:12px 14px;
-		font-size:16px;              /* 16px 可避免 iOS 聚焦自动放大 */
+		font-size:16px;
 		font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
 		letter-spacing:.5px;
 		color:var(--text);
@@ -122,7 +122,6 @@
 		-webkit-appearance:none;
 		appearance:none;
 	}
-	.input::placeholder{ color:#b9c4d0; letter-spacing:0; }
 	.input:focus{
 		border-color:var(--brand);
 		box-shadow:0 0 0 3px rgba(209,69,59,.12);
@@ -206,19 +205,29 @@
 	}
 	.summary b{ color:var(--text); }
 
-	.grid{
+	/* 每 5 注打包成一个分组框 */
+	.groups{
 		display:grid;
-		grid-template-columns:repeat(auto-fill, minmax(220px, 1fr));
-		gap:8px;
+		grid-template-columns:repeat(auto-fill, minmax(215px, 1fr));
+		gap:10px;
 	}
-	.item{
+	.group{
+		background:#fafbfd;
+		border:1px solid var(--line);
+		border-radius:12px;
+		padding:6px;
+		display:flex;
+		flex-direction:column;
+		gap:5px;
+	}
+	.group .item{
 		display:flex;
 		align-items:center;
 		gap:8px;
-		padding:8px 10px;
-		background:#fafbfd;
+		padding:6px 8px;
+		background:#fff;
 		border:1px solid var(--line);
-		border-radius:10px;
+		border-radius:8px;
 		min-width:0;
 	}
 	.idx{
@@ -238,7 +247,7 @@
 		flex:1 1 auto;
 		min-width:0;
 		font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
-		font-size:.88rem;
+		font-size:.86rem;
 		white-space:nowrap;
 		overflow:hidden;
 		text-overflow:ellipsis;
@@ -258,7 +267,7 @@
 		.card{ padding:14px; }
 		.controls .select{ flex:1 1 100%; }
 		.controls .btn{ flex:1 1 0; padding:0 12px; }
-		.grid{ grid-template-columns:1fr; }
+		.groups{ grid-template-columns:1fr; }
 	}
 </style>
 </head>
@@ -277,9 +286,9 @@
 
 	<section class="card">
 		<h2 class="card-title">缩水号码</h2>
-		<label class="label" for="kw">请输入号码（两位数字，用空格分隔，例如：01 05 12 23 33 45 56）</label>
+		<label class="label" for="kw">输入号码（两位数，用空格分隔）</label>
 		<input class="input" id="kw" value="" maxlength="100" autocomplete="off"
-			spellcheck="false" placeholder="01 05 12 23 33 45 56">
+			spellcheck="false">
 		<div class="controls">
 			<select class="select" id="xzk">
 				<option value="x-5x5">1 · 幸-5选5中</option>
@@ -323,7 +332,7 @@ var TABLE = (function () {
 	return t;
 })();
 
-/* 动态渲染「组合说明」（注数由数据实时统计，不会写错） */
+/* 动态渲染「组合说明」 */
 (function renderRules() {
 	var box = document.getElementById('rules');
 	RULE_LIST.forEach(function (r) {
@@ -385,13 +394,24 @@ function ksgl() {
 		return s;
 	});
 
+	/* 每 5 注打成一个分组 */
+	var chunks = [];
+	for (var i = 0; i < result.length; i += 5) {
+		chunks.push(result.slice(i, i + 5));
+	}
+
 	/* 渲染结果 */
 	var html = '<p class="summary">输入号码：<b>' + nums.join(' ') +
-		'</b>　缩水结果：<b>' + result.length + '</b> 注</p><div class="grid">';
+		'</b>　缩水结果：<b>' + result.length + '</b> 注（每 5 注一组）</p><div class="groups">';
 
-	result.forEach(function (r, i) {
-		html += '<div class="item"><span class="idx">' + (i + 1) +
-			'</span><span class="nums">' + r + '</span></div>';
+	chunks.forEach(function (chunk, ci) {
+		html += '<div class="group">';
+		chunk.forEach(function (r, j) {
+			var no = ci * 5 + j + 1;
+			html += '<div class="item"><span class="idx">' + no +
+				'</span><span class="nums">' + r + '</span></div>';
+		});
+		html += '</div>';
 	});
 	html += '</div>';
 
