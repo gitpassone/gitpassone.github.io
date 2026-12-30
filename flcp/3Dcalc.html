@@ -297,17 +297,21 @@
         updateDisplay();
         alert(removed ? `✅ 去重完成！移除 ${removed} 个重复号码。` : "ℹ️ 未发现可移除的重复号码");
     }
-
-    function generateSummary() {
-        if (!betGroups.length) { document.getElementById('summary').textContent = "暂无投注数据"; return; }
-        let lines = ["福"];
-        betGroups.forEach(g => lines.push(`${g.numbers.join(' ')} ${g.type}${g.multiple} ${g.amount}元`));
-        lines.push(`共${betGroups.reduce((s,g) => s + g.amount, 0)}元`);
-        let txt = lines.join('\n');
-        document.getElementById('summary').textContent = txt;
-        copyToClipboard(txt);
+function generateSummary() {
+    if (!betGroups.length) {
+        document.getElementById('summary').textContent = "暂无投注数据";
+        return;
     }
-
+    let lines = ["福"];
+    betGroups.forEach(g => lines.push(`${g.numbers.join(' ')} ${g.type}${g.multiple} ${g.amount}元`));
+    // 只有多个投注组时才显示总金额
+    if (betGroups.length > 1) {
+        lines.push(`共${betGroups.reduce((s, g) => s + g.amount, 0)}元`);
+    }
+    let txt = lines.join('\n');
+    document.getElementById('summary').textContent = txt;
+    copyToClipboard(txt);
+}
     // ---------- 数字统计 ----------
     function countDigits() {
         let val = document.getElementById('digitInput').value.trim();
