@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>福彩3D组选开奖走势图-类型 合值 跨度 奇偶</title>
+<title>福彩3D组选开奖走势图 - 合值，跨度，奇数，大数，类型</title>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -99,7 +99,6 @@
   .type-半顺 { background: #0284c7; }
   .type-杂六 { background: #64748b; }
 
-  /* ========== 走势表：主表（仅横向滚动） + 底部统计表（独立、横向同步） ========== */
   .trend-panel {
     background: #fff; border-radius: 8px; box-shadow: 0 1px 3px rgba(15,23,42,.08);
     overflow: hidden; margin-bottom: 10px;
@@ -110,15 +109,15 @@
   }
   .trend-toolbar .title { font-size: 13px; font-weight: 700; color: #1e3a8a; }
 
-  /* 主表滚动区：取消 max-height，高度完全由内容决定，内部无纵向滚动，避免出现空白 */
   .trend-scroll {
     overflow-x: auto;
     overflow-y: hidden;
     background: #fff;
     position: relative;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
   }
 
-  /* 底部统计表滚动区：只做横向同步，纵向不滚动，隐藏自身滚动条 */
   .trend-foot-scroll {
     overflow-x: auto;
     overflow-y: hidden;
@@ -126,10 +125,11 @@
     border-top: 2px solid #cbd5e1;
     position: relative;
     scrollbar-width: none;
+    -webkit-transform: translateZ(0);
+    transform: translateZ(0);
   }
   .trend-foot-scroll::-webkit-scrollbar { display: none; }
 
-  /* block + width max-content，消除 inline-block 基线空白 */
   .table-inner {
     position: relative;
     display: block;
@@ -143,6 +143,7 @@
     font-size: 12px;
     width: max-content;
   }
+
   table.trend-table th,
   table.trend-table td {
     border-right: 1px solid #dbe3ee;
@@ -151,10 +152,9 @@
     padding: 0;
     height: 24px;
     line-height: 24px;
-    overflow: hidden;
   }
+  table.trend-table th { overflow: hidden; }
 
-  /* 主表表头 sticky（相对主表滚动容器顶部固定） */
   table.trend-table thead th {
     position: sticky;
     z-index: 40;
@@ -198,11 +198,13 @@
     background: #dbe4f0 !important;
   }
 
-  /* 固定列（主表） */
   .fix-col {
     position: sticky;
     background: #f4f7fb;
+    background-clip: padding-box;
     z-index: 30;
+    -webkit-backface-visibility: hidden;
+    backface-visibility: hidden;
   }
   table.trend-table thead th.fix-col {
     z-index: 55;
@@ -220,7 +222,7 @@
   td.c-num.num-type-杂六 { color: #6b7280; }
 
   tbody tr:nth-child(even) td:not(.hit-cell):not(.fix-col) { background-color: #fbfdff; }
-  tbody tr:hover td:not(.fix-col) { filter: brightness(0.97); }
+  tbody tr:hover td:not(.fix-col) { background-color: #f2f6fc; }
 
   td.hit-cell {
     background: #1d6fe0 !important;
@@ -243,7 +245,6 @@
   td.basic-val { font-weight: 700; color: #1e293b; background: #f8fafc; font-variant-numeric: tabular-nums; }
   td.basic-val.fix-col { background: #f4f7fb; }
 
-  /* 底部统计表（独立容器，不参与纵向滚动） */
   table.trend-foot-table { background: #f8fafc; }
   table.trend-foot-table td {
     height: 24px;
@@ -256,13 +257,16 @@
     border-bottom: 1px solid #dbe3ee;
     text-align: center;
     padding: 0;
-    overflow: hidden;
+  }
+  table.trend-foot-table thead th {
+    top: auto !important;
   }
   table.trend-foot-table td.stat-label {
     position: sticky;
     left: 0;
     z-index: 5;
     background: #eef3fb !important;
+    background-clip: padding-box;
     text-align: left;
     padding-left: 8px;
     font-weight: 700;
@@ -275,7 +279,6 @@
   table.trend-foot-table td.stat-na { color: #cbd5e1; }
   table.trend-foot-table td.spacer-cell { background: #e8edf5 !important; }
 
-  /* 折线层：hidden 防止任何超出撑大滚动区域 */
   svg.line-overlay {
     position: absolute;
     left: 0;
@@ -287,6 +290,55 @@
   svg.line-overlay polyline.trend-line {
     fill: none; stroke: #ef4444; stroke-width: 1.6;
     stroke-linejoin: round; stroke-linecap: round; opacity: .9;
+  }
+
+  table.trend-table tr.blank-row td {
+    background: #fffdf5 !important;
+    border-bottom: 1px dashed #cbd5e1;
+  }
+  table.trend-table tr.blank-row td.blank-cell {
+    cursor: pointer;
+    color: #b45309;
+  }
+  table.trend-table tr.blank-row td.blank-cell:hover {
+    background: #fff7e6 !important;
+  }
+  table.trend-table tr.blank-row td.blank-cell.filled {
+    font-weight: 700;
+    color: #b45309;
+    background: #fff2cc !important;
+  }
+  table.trend-table tr.blank-row td.plus-cell {
+    padding: 0;
+  }
+  .blank-add-btn,
+  .blank-remove-btn {
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    font-weight: 700;
+    line-height: 1;
+    padding: 0;
+    cursor: pointer;
+    font-size: 14px;
+  }
+  .blank-add-btn {
+    border: 1px solid #93c5fd;
+    background: #eff6ff;
+    color: #2563eb;
+  }
+  .blank-add-btn:hover {
+    background: #dbeafe;
+    border-color: #60a5fa;
+  }
+  .blank-remove-btn {
+    border: 1px solid #fca5a5;
+    background: #fef2f2;
+    color: #dc2626;
+  }
+  .blank-remove-btn:hover {
+    background: #fee2e2;
+    border-color: #f87171;
   }
 
   .footnote { padding: 6px 12px; font-size: 11px; color: #94a3b8; background: #fff; border-top: 1px solid #e2e8f0; }
@@ -318,14 +370,14 @@
       <button id="copyUrl">复制链接</button>
       <span class="hint">打开链接 → Ctrl+A 全选 → Ctrl+C → 粘贴到下方文本框</span>
     </div>
-    <textarea id="rawInput" placeholder="粘贴数据，例如：&#10;2002001 2002-01-01 0 7 3 5 2 6&#10;2002002 2002-01-02 2 3 7 2 0 3"></textarea>
+    <textarea id="rawInput" placeholder="粘贴数据，例如：&#10;2002001 2002-01-01 073 526&#10;2002002 2002-01-02 237 203"></textarea>
     <div class="ctrl-row">
       <button class="primary" id="btnParse">解析并导入</button>
       <button id="btnGotoEnd">定位末尾</button>
       <button id="btnImportFile">导入数据</button>
       <button id="btnExport">导出数据</button>
       <button id="btnClear">清空</button>
-      <input type="file" id="fileInput" accept=".txt,text/plain" style="display:none">
+      <input type="file" id="fileInput" accept=".txt,.json,text/plain,application/json" style="display:none">
       <span id="status" class="status"></span>
     </div>
   </div>
@@ -333,8 +385,8 @@
   <div class="panel">
     <div class="ctrl-row">
       <span class="lbl">显示期数：</span>
-      <button data-n="30">30期</button>
-      <button data-n="50" class="active">50期</button>
+      <button data-n="30" class="active">30期</button>
+      <button data-n="50">50期</button>
       <button data-n="100">100期</button>
       <button data-n="200">200期</button>
       <button data-n="300">300期</button>
@@ -357,6 +409,9 @@
       <div class="toggle-wrap" id="dimToggles"></div>
       <button id="btnAllOn">全开</button>
       <button id="btnAllOff">全关</button>
+      <label class="pill on" id="defaultPill">
+        <input type="checkbox" id="chkDefault" checked> 默认项
+      </label>
     </div>
   </div>
 
@@ -365,10 +420,9 @@
   <div class="trend-panel" id="trendPanel" style="display:none">
     <div class="trend-toolbar">
       <span class="title" id="trendTitle">组选走势图</span>
-      <span class="hint">蓝底=命中，灰色小字=遗漏值；主表仅横向滚动，底部统计行固定不滚动</span>
+      <span class="hint">蓝底=命中，灰色小字=遗漏值；主表仅横向滚动，底部统计表及其表头固定不滚动</span>
     </div>
 
-    <!-- 主表滚动区（表头 + 数据行，仅横向滚动，高度由内容决定） -->
     <div class="trend-scroll" id="trendScroll">
       <div class="table-inner" id="tableInner">
         <table class="trend-table" id="trendTable"></table>
@@ -376,12 +430,11 @@
       </div>
     </div>
 
-    <!-- 底部统计表（独立容器，横向同步，不参与纵向滚动，无空白） -->
     <div class="trend-foot-scroll" id="trendFootScroll">
       <table class="trend-table trend-foot-table" id="trendFootTable"></table>
     </div>
 
-    <div class="footnote">说明：0-9 为组选分布（开奖号三个数字中出现的数字均命中，不区分百十个位）；大个数=三个数字中≥5的个数；奇个数=三个数字中奇数的个数；合值=和值尾(0-9)；欲出几率=当前遗漏÷平均遗漏，仅供娱乐参考。</div>
+    <div class="footnote">说明：0-9 为组选分布（开奖号三个数字中出现的数字均命中，不区分百十个位）；大个数=三个数字中≥5的个数；奇个数=三个数字中奇数的个数；合值=和值尾(0-9)；平均遗漏/最大遗漏/最大连出按全部历史数据计算；欲出几率=当前遗漏÷平均遗漏，仅供娱乐参考。空白行为手动标记，不参与统计。</div>
   </div>
 
 </div>
@@ -392,22 +445,21 @@
    ========================================================= */
 const DIGITS = ['0','1','2','3','4','5','6','7','8','9'];
 
-// 各指标块定义（basic 为直接值，其余为命中/遗漏统计）
 const BLOCKS = [
-  { key: 'basic',       name: '指标直接值',        type: 'basic', cols: ['合值','跨度'], defaultOn: true },
-  { key: 'group09',     name: '组选 0-9 分布',     type: 'dist',  cols: DIGITS,          defaultOn: true,
+  { key: 'basic',       name: '合值跨度',          type: 'basic', cols: ['合值','跨度'], defaultOn: true },
+  { key: 'group09',     name: '组选分布',          type: 'dist',  cols: DIGITS,          defaultOn: true,
     getHits(rec){ return [...new Set([String(rec.d1), String(rec.d2), String(rec.d3)])]; } },
-  { key: 'sumDist',     name: '合值(和尾) 0-9 分布', type: 'dist',  cols: DIGITS,          defaultOn: true,
+  { key: 'sumDist',     name: '合值',              type: 'dist',  cols: DIGITS,          defaultOn: true,
     getHits(rec){ return [String(rec.sumTail)]; } },
-  { key: 'spanDist',    name: '跨度 0-9 分布',     type: 'dist',  cols: DIGITS,          defaultOn: true,
+  { key: 'spanDist',    name: '跨度',              type: 'dist',  cols: DIGITS,          defaultOn: true,
     getHits(rec){ return [String(rec.span)]; } },
-  { key: 'bigCount',    name: '组选大个数',        type: 'cat',   cols: ['0','1','2','3'], defaultOn: true,
+  { key: 'bigCount',    name: '大个数',            type: 'cat',   cols: ['0','1','2','3'], defaultOn: false,
     getHits(rec){ return [String(rec.bigCount)]; } },
-  { key: 'oddCount',    name: '组选奇个数',        type: 'cat',   cols: ['0','1','2','3'], defaultOn: true,
+  { key: 'oddCount',    name: '奇个数',            type: 'cat',   cols: ['0','1','2','3'], defaultOn: false,
     getHits(rec){ return [String(rec.oddCount)]; } },
-  { key: 'sumParity',   name: '合值奇偶',          type: 'cat',   cols: ['奇','偶'],      defaultOn: true,
+  { key: 'sumParity',   name: '合值奇偶',          type: 'cat',   cols: ['奇','偶'],      defaultOn: false,
     getHits(rec){ return [rec.sumParity]; } },
-  { key: 'spanParity',  name: '跨度奇偶',          type: 'cat',   cols: ['奇','偶'],      defaultOn: true,
+  { key: 'spanParity',  name: '跨度奇偶',          type: 'cat',   cols: ['奇','偶'],      defaultOn: false,
     getHits(rec){ return [rec.spanParity]; } },
   { key: 'comboParity', name: '合值跨度奇偶',      type: 'cat',   cols: ['奇奇','奇偶','偶奇','偶偶'], defaultOn: true,
     getHits(rec){ return [rec.comboParity]; } },
@@ -417,25 +469,35 @@ const BLOCKS = [
 
 const state = {
   allData: [],
-  windowN: 50,
+  windowN: 30,
   newestOnTop: false,
   showLines: true,
-  enabled: {}
+  enabled: {},
+  blankRows: [ {} ]
 };
 
-// 初始化开关状态（BLOCKS + 期号/试机号/指标直接值 独立开关）
 BLOCKS.forEach(b => state.enabled[b.key] = b.defaultOn);
 state.enabled.issue = true;
-state.enabled.trial = true;
+state.enabled.trial = false;
 state.enabled.basic = true;
 
-// 显示项开关顺序：期号、试机号、指标直接值在最前，其余指标在后
 const TOGGLE_ITEMS = [
   { key: 'issue', name: '期号' },
   { key: 'trial', name: '试机号' },
-  { key: 'basic', name: '指标直接值' },
+  { key: 'basic', name: '合值跨度' },
   ...BLOCKS.filter(b => b.key !== 'basic').map(b => ({ key: b.key, name: b.name }))
 ];
+
+const DEFAULT_ENABLED = {};
+TOGGLE_ITEMS.forEach(item => {
+  if(item.key === 'issue') DEFAULT_ENABLED[item.key] = true;
+  else if(item.key === 'trial') DEFAULT_ENABLED[item.key] = false;
+  else if(item.key === 'basic') DEFAULT_ENABLED[item.key] = true;
+  else {
+    const b = BLOCKS.find(x => x.key === item.key);
+    DEFAULT_ENABLED[item.key] = b ? b.defaultOn : true;
+  }
+});
 
 const $ = id => document.getElementById(id);
 const statusEl = $('status');
@@ -452,7 +514,6 @@ function setStatus(msg, isErr){
   }
 }
 
-// 开奖号类型判定：豹子 / 组三 / 全顺 / 半顺 / 杂六
 function getType(ds){
   const s = [...ds].sort((a,b)=>a-b);
   if(s[0]===s[1] && s[1]===s[2]) return '豹子';
@@ -468,8 +529,44 @@ function getType(ds){
   return '杂六';
 }
 
+/* 根据核心字段构建完整记录（用于 JSON 导入，兼容 num 与 d1/d2/d3 两种写法） */
+function makeRecord(core){
+  let d1, d2, d3;
+  if(core.num !== undefined && /^\d{3}$/.test(String(core.num))){
+    const s = String(core.num);
+    d1 = +s[0]; d2 = +s[1]; d3 = +s[2];
+  }else if(core.d1 !== undefined && core.d2 !== undefined && core.d3 !== undefined){
+    d1 = +core.d1; d2 = +core.d2; d3 = +core.d3;
+  }else{
+    return null;
+  }
+
+  let trial = core.trial !== undefined ? String(core.trial) : '---';
+  if(!/^\d{3}$/.test(trial)) trial = '---';
+
+  const sum = d1 + d2 + d3;
+  const sumTail = sum % 10;
+  const span = Math.max(d1,d2,d3) - Math.min(d1,d2,d3);
+  const sumParity = sumTail % 2 === 0 ? '偶' : '奇';
+  const spanParity = span % 2 === 0 ? '偶' : '奇';
+  const comboParity = sumParity + spanParity;
+  const bigCount = [d1,d2,d3].filter(x => x >= 5).length;
+  const oddCount = [d1,d2,d3].filter(x => x % 2 === 1).length;
+
+  return {
+    issue: String(core.issue),
+    date: core.date || '',
+    d1, d2, d3,
+    num: `${d1}${d2}${d3}`,
+    trial, sum, sumTail, span,
+    sumParity, spanParity, comboParity,
+    bigCount, oddCount,
+    type: getType([d1,d2,d3])
+  };
+}
+
 /* =========================================================
-   解析数据
+   解析数据（兼容“073 526”与“0 7 3 5 2 6”两种写法）
    ========================================================= */
 function parseRaw(text){
   const lines = text.split(/\r?\n/);
@@ -484,7 +581,6 @@ function parseRaw(text){
     const issue = toks[0];
     if(!/^\d{4,}$/.test(issue)) continue;
 
-    // 日期识别（支持 - 或 YYYY-MM-DD 等格式）
     let date = '';
     let startIdx = 1;
     if(toks[1] && (toks[1] === '-' || /^\d{4}[-\/.]\d{1,2}[-\/.]\d{1,2}$/.test(toks[1]))){
@@ -493,6 +589,7 @@ function parseRaw(text){
     }
 
     // 提取数字：前3个=开奖号，后3个=试机号
+    // “073”会被拆成 0,7,3；“0 7 3”逐位也会被收集，两种写法都兼容
     const digits = [];
     for(let i=startIdx; i<toks.length; i++){
       const t = toks[i];
@@ -502,7 +599,6 @@ function parseRaw(text){
         }else if(t.length <= 3 && digits.length < 6){
           for(const ch of t) digits.push(+ch);
         }else if(digits.length === 0 && t.length >= 6){
-          // 兼容粘连格式（如 073526）
           const arr = t.split('').map(Number);
           digits.push(...arr.slice(0,6));
           break;
@@ -543,27 +639,26 @@ function parseRaw(text){
   return [...map.values()].sort((a,b)=> Number(a.issue) - Number(b.issue));
 }
 
-// 精简格式：期号 日期 开奖号三数字 试机号三数字
+/* 精简格式：期号 日期 开奖号(3位连写) 试机号(3位连写) */
 function formatClean(recs){
   return recs.map(r=>{
     const date = r.date || '-';
-    const trialArr = (r.trial && /^\d{3}$/.test(r.trial))
-      ? r.trial.split('')
-      : ['-','-','-'];
-    return `${r.issue} ${date} ${r.d1} ${r.d2} ${r.d3} ${trialArr[0]} ${trialArr[1]} ${trialArr[2]}`;
+    const num = `${r.d1}${r.d2}${r.d3}`;
+    const trial = (r.trial && /^\d{3}$/.test(r.trial)) ? r.trial : '---';
+    return `${r.issue} ${date} ${num} ${trial}`;
   }).join('\n');
 }
 
 /* =========================================================
-   核心分析：命中/遗漏/连出/几率
+   核心分析
    ========================================================= */
-function analyze(records){
+function analyze(records, allRecords){
   const N = records.length;
+  const totalN = allRecords.length;
   const active = BLOCKS.filter(b => state.enabled[b.key]);
   const result = { N, active, blocks: {} };
 
   for(const block of active){
-    // basic 类型：直接存值
     if(block.type === 'basic'){
       result.blocks[block.key] = {
         def: block,
@@ -574,9 +669,33 @@ function analyze(records){
     }
 
     const cols = block.cols;
+
+    const allSt = {};
+    cols.forEach(c => {
+      allSt[c] = { count:0, miss:0, maxMiss:0, run:0, maxRun:0 };
+    });
+
+    for(let i=0; i<totalN; i++){
+      const rec = allRecords[i];
+      const hitSet = new Set(block.getHits(rec));
+      for(const c of cols){
+        const s = allSt[c];
+        if(hitSet.has(c)){
+          s.count++;
+          s.run++;
+          if(s.run > s.maxRun) s.maxRun = s.run;
+          s.miss = 0;
+        }else{
+          s.run = 0;
+          s.miss++;
+          if(s.miss > s.maxMiss) s.maxMiss = s.miss;
+        }
+      }
+    }
+
     const st = {};
     cols.forEach(c => {
-      st[c] = { count:0, miss:0, prevMiss:0, curMiss:0, avgMiss:0, maxMiss:0, run:0, maxRun:0, prob:0 };
+      st[c] = { count:0, miss:0, prevMiss:0, curMiss:0, run:0 };
     });
 
     const rows = [];
@@ -591,29 +710,28 @@ function analyze(records){
         if(hitSet.has(c)){
           s.count++;
           s.run++;
-          if(s.run > s.maxRun) s.maxRun = s.run;
           s.miss = 0;
           rowCells[c] = { hit: true, miss: 0 };
         }else{
           s.run = 0;
           s.miss++;
-          if(s.miss > s.maxMiss) s.maxMiss = s.miss;
           rowCells[c] = { hit: false, miss: s.miss };
         }
       }
       rows.push(rowCells);
 
-      // 记录倒数第二期结束时的遗漏，作为“上期遗漏”
       if(i === N - 2){
         cols.forEach(c => { st[c].prevMiss = st[c].miss; });
       }
     }
 
-    // 派生指标
     cols.forEach(c => {
       const s = st[c];
+      const a = allSt[c];
       s.curMiss = s.miss;
-      s.avgMiss = s.count > 0 ? (N - s.count) / s.count : N;
+      s.avgMiss = a.count > 0 ? (totalN - a.count) / a.count : totalN;
+      s.maxMiss = a.maxMiss;
+      s.maxRun = a.maxRun;
       s.prob = s.avgMiss > 0 ? s.curMiss / s.avgMiss : (s.curMiss > 0 ? 99 : 0);
     });
 
@@ -651,9 +769,6 @@ function renderSummary(records){
 const colWidth = b => b.type === 'basic' ? 32 : 28;
 const SPACER_W = 14;
 
-/* =========================================================
-   重置折线层（防止旧 SVG 宽度撑大横向滚动区域）
-   ========================================================= */
 function resetLineOverlay(){
   const svg = $('lineOverlay');
   if(!svg) return;
@@ -663,7 +778,7 @@ function resetLineOverlay(){
 }
 
 /* =========================================================
-   渲染：走势表（主表 + 独立底部统计表）
+   渲染：走势表
    ========================================================= */
 function renderTrend(records, analysis){
   const panel = $('trendPanel');
@@ -676,19 +791,16 @@ function renderTrend(records, analysis){
   const active = analysis.active;
   const N = analysis.N;
 
-  // 三个独立固定列开关
   const showIssue = state.enabled.issue !== false;
   const showTrial = state.enabled.trial !== false;
   const showBasic = state.enabled.basic !== false && !!analysis.blocks.basic;
 
-  // basic 块不参与滚动区（固定在前），其余为滚动块
   const nonFixedBlocks = active.filter(b => b.key !== 'basic');
 
   const orderRows = state.newestOnTop
     ? [...records].map((r, idx)=>idx).reverse()
     : records.map((r, idx)=>idx);
 
-  /* ---------- 固定列宽度与 left 偏移 ---------- */
   const issueW = showIssue ? 76 : 0;
   const trialW = showTrial ? 52 : 0;
   const numW = 58;
@@ -698,16 +810,15 @@ function renderTrend(records, analysis){
   const issueLeft = cursor; cursor += issueW;
   const trialLeft = cursor; cursor += trialW;
   const numLeft = cursor; cursor += numW;
-  const labelW = cursor;                  // 期号+试机号+奖号总宽
+  const labelW = cursor;
   const basicLeft1 = cursor;
   if(showBasic) cursor += 32;
   const basicLeft2 = cursor;
   if(showBasic) cursor += 32;
-  const fixedTotal = cursor;              // 固定区总宽
+  const fixedTotal = cursor;
 
   const fixedColCount = (showIssue ? 1 : 0) + (showTrial ? 1 : 0) + 1 + (showBasic ? 2 : 0);
 
-  /* 非固定块总宽度 */
   const blockWidths = nonFixedBlocks.map(b => b.cols.length * colWidth(b));
   let totalWidth = fixedTotal;
   if(nonFixedBlocks.length){
@@ -718,7 +829,6 @@ function renderTrend(records, analysis){
     });
   }
 
-  /* ---------- colgroup ---------- */
   let colgroup = `<colgroup>`;
   if(showIssue) colgroup += `<col style="width:${issueW}px">`;
   if(showTrial) colgroup += `<col style="width:${trialW}px">`;
@@ -733,13 +843,12 @@ function renderTrend(records, analysis){
   }
   colgroup += `</colgroup>`;
 
-  /* ---------- 主表表头 ---------- */
   let head1 = `<tr>`;
   if(showIssue) head1 += `<th rowspan="2" class="fix-col c-issue" style="left:${issueLeft}px">期号</th>`;
   if(showTrial) head1 += `<th rowspan="2" class="fix-col c-trial" style="left:${trialLeft}px">试机号</th>`;
   head1 += `<th rowspan="2" class="fix-col c-num" style="left:${numLeft}px">奖号</th>`;
   if(showBasic){
-    head1 += `<th colspan="2" class="group-head basic fix-col" style="left:${labelW}px;width:64px;">指标直接值</th>`;
+    head1 += `<th colspan="2" class="group-head basic fix-col" style="left:${labelW}px;width:64px;">合值跨度</th>`;
   }
   if(nonFixedBlocks.length) head1 += `<th class="spacer-head"></th>`;
   nonFixedBlocks.forEach((block, bi) => {
@@ -762,7 +871,6 @@ function renderTrend(records, analysis){
   });
   head2 += `</tr>`;
 
-  /* ---------- 主表表体 ---------- */
   let body = '';
   for(const idx of orderRows){
     const rec = records[idx];
@@ -797,11 +905,57 @@ function renderTrend(records, analysis){
     body += `<tr data-issue="${rec.issue}">${cells}</tr>`;
   }
 
+  const fixedCols = [];
+  if(showIssue) fixedCols.push({ cls:'c-issue', left:issueLeft, label:'期号', colKey:'issue' });
+  if(showTrial) fixedCols.push({ cls:'c-trial', left:trialLeft, label:'试机号', colKey:'trial' });
+  fixedCols.push({ cls:'c-num', left:numLeft, label:'奖号', colKey:'num' });
+  if(showBasic){
+    fixedCols.push({ cls:'basic-val', left:basicLeft1, label:'合值', colKey:'basic:0' });
+    fixedCols.push({ cls:'basic-val', left:basicLeft2, label:'跨度', colKey:'basic:1' });
+  }
+
+  const buildBlankRowHtml = (rowIdx, rowData) => {
+    let cells = '';
+    let isFirstFixed = true;
+
+    const isAddRow = rowIdx === 0;
+    const btnHtml = isAddRow
+      ? `<button class="blank-add-btn" data-row-index="${rowIdx}" title="在末尾增加一行">＋</button>`
+      : `<button class="blank-remove-btn" data-row-index="${rowIdx}" title="删除该行">－</button>`;
+
+    fixedCols.forEach(fc => {
+      const val = rowData[fc.colKey] || '';
+      if(isFirstFixed){
+        cells += `<td class="fix-col ${fc.cls} plus-cell" style="left:${fc.left}px">${btnHtml}</td>`;
+        isFirstFixed = false;
+      }else{
+        cells += `<td class="fix-col ${fc.cls} blank-cell${val ? ' filled' : ''}" style="left:${fc.left}px" data-row-index="${rowIdx}" data-colkey="${fc.colKey}" data-label="${fc.label}">${val}</td>`;
+      }
+    });
+
+    if(nonFixedBlocks.length) cells += `<td class="spacer-cell"></td>`;
+
+    nonFixedBlocks.forEach((block, bi) => {
+      block.cols.forEach(c => {
+        const colKey = block.key + ':' + c;
+        const val = rowData[colKey] || '';
+        cells += `<td class="blank-cell ${block.key}${val ? ' filled' : ''}" data-row-index="${rowIdx}" data-colkey="${colKey}" data-label="${c}">${val}</td>`;
+      });
+      if(bi < nonFixedBlocks.length - 1) cells += `<td class="spacer-cell"></td>`;
+    });
+
+    return `<tr class="blank-row">${cells}</tr>`;
+  };
+
+  let blankBody = '';
+  state.blankRows.forEach((rowData, rowIdx) => {
+    blankBody += buildBlankRowHtml(rowIdx, rowData || {});
+  });
+
   const table = $('trendTable');
-  table.innerHTML = `${colgroup}<thead>${head1}${head2}</thead><tbody>${body}</tbody>`;
+  table.innerHTML = `${colgroup}<thead>${head1}${head2}</thead><tbody>${body}${blankBody}</tbody>`;
   table.style.width = totalWidth + 'px';
 
-  /* ---------- 底部统计表（独立容器，不参与纵向滚动） ---------- */
   const statDefs = [
     { key: 'count',    label: '出现次数', fmt: v => v },
     { key: 'curMiss',  label: '当前遗漏', fmt: v => v, checkHot: true },
@@ -815,7 +969,6 @@ function renderTrend(records, analysis){
   let footBody = '';
   for(const def of statDefs){
     footBody += `<tr class="stat-row">`;
-    // 标签横跨所有固定列，sticky left 固定
     footBody += `<td colspan="${fixedColCount}" class="stat-label" style="left:0">${def.label}</td>`;
 
     if(nonFixedBlocks.length) footBody += `<td class="spacer-cell"></td>`;
@@ -833,13 +986,13 @@ function renderTrend(records, analysis){
     footBody += `</tr>`;
   }
 
+  /* 底部统计表：复用主表表头，固定在统计行上方，主表向下滚动时仍可见 */
   const footTable = $('trendFootTable');
-  footTable.innerHTML = `${colgroup}<tbody>${footBody}</tbody>`;
+  footTable.innerHTML = `${colgroup}<thead>${head1}${head2}</thead><tbody>${footBody}</tbody>`;
   footTable.style.width = totalWidth + 'px';
 
   $('trendTitle').textContent = `组选走势图 · 共 ${N} 期 · ${state.newestOnTop ? '最新在上' : '最新在下'}`;
 
-  // 重置横向滚动位置与折线层尺寸，避免切换期数后旧 SVG 撑大滚动区域
   const scrollEl = $('trendScroll');
   scrollEl.scrollLeft = 0;
   $('trendFootScroll').scrollLeft = 0;
@@ -849,7 +1002,7 @@ function renderTrend(records, analysis){
 }
 
 /* =========================================================
-   折线绘制（无红点，只画 polyline）
+   折线绘制
    ========================================================= */
 let drawTimer = null;
 function scheduleDrawLines(){
@@ -866,7 +1019,6 @@ function drawLines(){
   const table = $('trendTable');
   if(!svg || !inner || !table) return;
 
-  // 先清空并归零，防止旧尺寸残留撑大滚动区域
   svg.innerHTML = '';
   svg.setAttribute('width', 0);
   svg.setAttribute('height', 0);
@@ -874,7 +1026,6 @@ function drawLines(){
   if(!state.showLines) return;
 
   const innerRect = inner.getBoundingClientRect();
-  // 关键：使用表格自身尺寸，而不是 inner.scrollWidth，避免被旧 SVG 宽度影响
   const w = table.offsetWidth;
   const h = table.offsetHeight;
   if(!w || !h) return;
@@ -931,22 +1082,25 @@ function renderAll(){
 
   const n = Math.min(state.windowN, state.allData.length);
   const records = state.allData.slice(-n);
-  const analysis = analyze(records);
+  const analysis = analyze(records, state.allData);
 
   renderSummary(records);
   renderTrend(records, analysis);
 }
 
 /* =========================================================
-   维度开关 UI（期号、试机号、指标直接值排最前）
+   维度开关 UI
    ========================================================= */
 function buildDimToggles(){
   const box = $('dimToggles');
-  box.innerHTML = TOGGLE_ITEMS.map(item => `
-    <label class="pill on" data-key="${item.key}">
-      <input type="checkbox" checked data-key="${item.key}">
-      ${item.name}
-    </label>`).join('');
+  box.innerHTML = TOGGLE_ITEMS.map(item => {
+    const checked = state.enabled[item.key] !== false;
+    return `
+      <label class="pill${checked ? ' on' : ''}" data-key="${item.key}">
+        <input type="checkbox" ${checked ? 'checked' : ''} data-key="${item.key}">
+        ${item.name}
+      </label>`;
+  }).join('');
 
   box.addEventListener('change', e => {
     const cb = e.target;
@@ -959,8 +1113,26 @@ function buildDimToggles(){
   });
 }
 
+function syncDimTogglesUI(){
+  document.querySelectorAll('#dimToggles input[type=checkbox]').forEach(cb => {
+    const key = cb.dataset.key;
+    const checked = state.enabled[key] !== false;
+    cb.checked = checked;
+    cb.closest('.pill').classList.toggle('on', checked);
+  });
+}
+
+function applyDefaultMode(useDefault){
+  TOGGLE_ITEMS.forEach(item => {
+    const def = DEFAULT_ENABLED[item.key] !== false;
+    state.enabled[item.key] = useDefault ? def : !def;
+  });
+  syncDimTogglesUI();
+  renderAll();
+}
+
 /* =========================================================
-   横向滚动同步（主表与底部统计表）
+   横向滚动同步
    ========================================================= */
 function bindScrollSync(){
   const scrollEl = $('trendScroll');
@@ -992,7 +1164,7 @@ function setDataPanelVisible(visible){
 }
 
 /* =========================================================
-   解析并导入（清洗文本框）
+   解析并导入（纯文本，兼容旧格式）
    ========================================================= */
 function parseAndImport(autoCollapse = true){
   const text = $('rawInput').value.trim();
@@ -1005,13 +1177,152 @@ function parseAndImport(autoCollapse = true){
   const clean = formatClean(recs);
   $('rawInput').value = clean;
 
-  try{ localStorage.setItem('fc3d_clean_v3', clean); }catch(e){}
+  try{
+    localStorage.setItem('fc3d_clean_v3', clean);
+    localStorage.removeItem('fc3d_json_v1');
+  }catch(e){}
 
   setStatus(`成功导入 ${recs.length} 期数据`);
   renderAll();
 
   if(autoCollapse) setDataPanelVisible(false);
   return true;
+}
+
+/* =========================================================
+   从 JSON 导入：恢复配置、空白行与全部历史数据
+   ========================================================= */
+function importFromJSON(obj, autoCollapse = true, saveToStorage = true){
+  if(!obj || !Array.isArray(obj.data)) return false;
+
+  const map = new Map();
+  obj.data.forEach(core => {
+    const rec = makeRecord(core);
+    if(rec) map.set(rec.issue, rec);
+  });
+  const recs = [...map.values()].sort((a,b)=> Number(a.issue) - Number(b.issue));
+  if(!recs.length) return false;
+
+  state.allData = recs;
+
+  // 恢复配置
+  const cfg = obj.config || {};
+  if(cfg.windowN && +cfg.windowN > 0) state.windowN = +cfg.windowN;
+  else state.windowN = 30;
+
+  state.newestOnTop = !!cfg.newestOnTop;
+  state.showLines = cfg.showLines !== false;
+
+  // 恢复显示项
+  TOGGLE_ITEMS.forEach(item => {
+    if(cfg.enabled && cfg.enabled[item.key] !== undefined){
+      state.enabled[item.key] = !!cfg.enabled[item.key];
+    }else{
+      state.enabled[item.key] = DEFAULT_ENABLED[item.key] !== false;
+    }
+  });
+
+  // 恢复空白标记行
+  if(Array.isArray(obj.blankRows) && obj.blankRows.length){
+    state.blankRows = obj.blankRows.map(r => (r && typeof r === 'object') ? r : {});
+  }else{
+    state.blankRows = [ {} ];
+  }
+
+  // 同步 UI
+  $('btnOrder').textContent = state.newestOnTop ? '最新在上' : '最新在下（默认）';
+  $('chkLines').checked = state.showLines;
+  $('linePill').classList.toggle('on', state.showLines);
+
+  const defaultMode = cfg.defaultMode !== false;
+  $('chkDefault').checked = defaultMode;
+  $('defaultPill').classList.toggle('on', defaultMode);
+
+  document.querySelectorAll('[data-n]').forEach(b => {
+    b.classList.toggle('active', +b.dataset.n === state.windowN);
+  });
+  if(![...document.querySelectorAll('[data-n]')].some(b => +b.dataset.n === state.windowN)){
+    $('customN').value = state.windowN;
+  }
+
+  syncDimTogglesUI();
+
+  // 更新文本框与本地存储（开奖号、试机号均为3位连写）
+  const clean = formatClean(recs);
+  $('rawInput').value = clean;
+
+  if(saveToStorage){
+    try{
+      localStorage.setItem('fc3d_clean_v3', clean);
+      localStorage.setItem('fc3d_json_v1', JSON.stringify({
+        version: 1,
+        config: {
+          windowN: state.windowN,
+          newestOnTop: state.newestOnTop,
+          showLines: state.showLines,
+          enabled: Object.fromEntries(TOGGLE_ITEMS.map(item => [item.key, state.enabled[item.key] !== false])),
+          defaultMode
+        },
+        blankRows: state.blankRows,
+        data: recs.map(r => ({
+          issue: r.issue,
+          date: r.date || '',
+          num: `${r.d1}${r.d2}${r.d3}`,
+          trial: r.trial
+        }))
+      }));
+    }catch(e){}
+  }
+
+  setStatus(`成功导入 ${recs.length} 期数据（JSON）`);
+  renderAll();
+
+  if(autoCollapse) setDataPanelVisible(false);
+  return true;
+}
+
+/* =========================================================
+   导出 JSON：配置 + 空白行 + 全部历史数据
+   开奖号与试机号均以3位连写格式保存
+   ========================================================= */
+function exportJSON(){
+  const data = state.allData.map(r => ({
+    issue: r.issue,
+    date: r.date || '',
+    num: `${r.d1}${r.d2}${r.d3}`,
+    trial: r.trial
+  }));
+
+  const enabled = {};
+  TOGGLE_ITEMS.forEach(item => {
+    enabled[item.key] = state.enabled[item.key] !== false;
+  });
+
+  const obj = {
+    version: 1,
+    config: {
+      windowN: state.windowN,
+      newestOnTop: state.newestOnTop,
+      showLines: state.showLines,
+      enabled,
+      defaultMode: $('chkDefault').checked
+    },
+    blankRows: state.blankRows,
+    data
+  };
+
+  const text = JSON.stringify(obj, null, 2);
+  const blob = new Blob([text], { type: 'application/json;charset=utf-8' });
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = 'fc3d_config_data.json';
+  document.body.appendChild(a);
+  a.click();
+  document.body.removeChild(a);
+  URL.revokeObjectURL(url);
+
+  setStatus('已导出 JSON 配置文件');
 }
 
 /* =========================================================
@@ -1036,7 +1347,6 @@ function bindEvents(){
     parseAndImport(true);
   });
 
-  /* 快速定位到文本框最后一行 */
   $('btnGotoEnd').addEventListener('click', () => {
     const ta = $('rawInput');
     ta.focus();
@@ -1044,7 +1354,6 @@ function bindEvents(){
     ta.scrollTop = ta.scrollHeight;
   });
 
-  /* 导入文件 */
   $('btnImportFile').addEventListener('click', () => {
     $('fileInput').click();
   });
@@ -1052,10 +1361,28 @@ function bindEvents(){
   $('fileInput').addEventListener('change', e => {
     const file = e.target.files && e.target.files[0];
     if(!file) return;
+
     const reader = new FileReader();
     reader.onload = () => {
-      $('rawInput').value = String(reader.result || '');
-      parseAndImport(true);
+      const text = String(reader.result || '').trim();
+      let imported = false;
+
+      // 优先按 JSON 导入
+      try{
+        const obj = JSON.parse(text);
+        if(obj && Array.isArray(obj.data)){
+          imported = importFromJSON(obj, true, true);
+        }
+      }catch(err){
+        imported = false;
+      }
+
+      // 兼容纯文本导入
+      if(!imported){
+        $('rawInput').value = text;
+        parseAndImport(true);
+      }
+
       $('fileInput').value = '';
     };
     reader.onerror = () => {
@@ -1065,39 +1392,24 @@ function bindEvents(){
     reader.readAsText(file, 'UTF-8');
   });
 
-  /* 导出数据 */
+  /* 导出 JSON 配置+数据 */
   $('btnExport').addEventListener('click', () => {
-    let text = $('rawInput').value.trim();
-    if(!text && state.allData.length){
-      text = formatClean(state.allData);
-    }
-    if(!text){
-      setStatus('没有可导出的数据', true);
-      return;
-    }
-    const blob = new Blob([text], { type: 'text/plain;charset=utf-8' });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement('a');
-    a.href = url;
-    a.download = 'fc3d_clean_data.txt';
-    document.body.appendChild(a);
-    a.click();
-    document.body.removeChild(a);
-    URL.revokeObjectURL(url);
-    setStatus('已导出数据文件');
+    exportJSON();
   });
 
-  /* 清空 */
   $('btnClear').addEventListener('click', () => {
     $('rawInput').value = '';
     state.allData = [];
-    try{ localStorage.removeItem('fc3d_clean_v3'); }catch(e){}
+    state.blankRows = [ {} ];
+    try{
+      localStorage.removeItem('fc3d_clean_v3');
+      localStorage.removeItem('fc3d_json_v1');
+    }catch(e){}
     setStatus('已清空数据');
     renderAll();
     setDataPanelVisible(true);
   });
 
-  /* 期数按钮 */
   document.querySelectorAll('[data-n]').forEach(btn => {
     btn.addEventListener('click', () => {
       state.windowN = +btn.dataset.n;
@@ -1114,14 +1426,12 @@ function bindEvents(){
     renderAll();
   });
 
-  /* 排序 */
   $('btnOrder').addEventListener('click', () => {
     state.newestOnTop = !state.newestOnTop;
     $('btnOrder').textContent = state.newestOnTop ? '最新在上' : '最新在下（默认）';
     renderAll();
   });
 
-  /* 折线开关 */
   $('chkLines').addEventListener('change', e => {
     state.showLines = e.target.checked;
     $('linePill').classList.toggle('on', state.showLines);
@@ -1129,25 +1439,68 @@ function bindEvents(){
     else scheduleDrawLines();
   });
 
-  /* 全开 / 全关 */
   $('btnAllOn').addEventListener('click', () => {
     TOGGLE_ITEMS.forEach(item => state.enabled[item.key] = true);
-    BLOCKS.forEach(b => state.enabled[b.key] = true);
-    document.querySelectorAll('#dimToggles input').forEach(cb => {
-      cb.checked = true;
-      cb.closest('.pill').classList.add('on');
-    });
+    syncDimTogglesUI();
     renderAll();
   });
 
   $('btnAllOff').addEventListener('click', () => {
     TOGGLE_ITEMS.forEach(item => state.enabled[item.key] = false);
-    BLOCKS.forEach(b => state.enabled[b.key] = false);
-    document.querySelectorAll('#dimToggles input').forEach(cb => {
-      cb.checked = false;
-      cb.closest('.pill').classList.remove('on');
-    });
+    syncDimTogglesUI();
     renderAll();
+  });
+
+  $('chkDefault').addEventListener('change', e => {
+    const checked = e.target.checked;
+    $('defaultPill').classList.toggle('on', checked);
+    applyDefaultMode(checked);
+  });
+
+  $('trendTable').addEventListener('click', e => {
+    const addBtn = e.target.closest('.blank-add-btn');
+    if(addBtn){
+      state.blankRows.push({});
+      const sl = $('trendScroll').scrollLeft;
+      renderAll();
+      $('trendScroll').scrollLeft = sl;
+      $('trendFootScroll').scrollLeft = sl;
+      return;
+    }
+
+    const removeBtn = e.target.closest('.blank-remove-btn');
+    if(removeBtn){
+      const idx = parseInt(removeBtn.dataset.rowIndex, 10);
+      if(!Number.isNaN(idx) && idx > 0 && idx < state.blankRows.length){
+        state.blankRows.splice(idx, 1);
+        const sl = $('trendScroll').scrollLeft;
+        renderAll();
+        $('trendScroll').scrollLeft = sl;
+        $('trendFootScroll').scrollLeft = sl;
+      }
+      return;
+    }
+
+    const cell = e.target.closest('.blank-cell');
+    if(cell){
+      const rowIdx = parseInt(cell.dataset.rowIndex, 10);
+      const colKey = cell.dataset.colkey;
+      const label = cell.dataset.label || '';
+      if(Number.isNaN(rowIdx) || !colKey) return;
+
+      if(!state.blankRows[rowIdx]) state.blankRows[rowIdx] = {};
+
+      const cur = state.blankRows[rowIdx][colKey] || '';
+      if(cur){
+        state.blankRows[rowIdx][colKey] = '';
+        cell.textContent = '';
+        cell.classList.remove('filled');
+      }else{
+        state.blankRows[rowIdx][colKey] = label;
+        cell.textContent = label;
+        cell.classList.add('filled');
+      }
+    }
   });
 
   window.addEventListener('resize', () => {
@@ -1164,21 +1517,35 @@ function bindEvents(){
   bindEvents();
   bindScrollSync();
 
-  // 恢复上次导入的数据
+  let restored = false;
+
+  // 优先恢复 JSON 配置+数据
   try{
-    const saved = localStorage.getItem('fc3d_clean_v3');
-    if(saved){
-      $('rawInput').value = saved;
-      const recs = parseRaw(saved);
-      if(recs.length){
-        state.allData = recs;
-        $('rawInput').value = formatClean(recs);
-        setStatus(`已从本地恢复 ${recs.length} 期数据`);
+    const savedJson = localStorage.getItem('fc3d_json_v1');
+    if(savedJson){
+      const obj = JSON.parse(savedJson);
+      if(obj && Array.isArray(obj.data) && obj.data.length){
+        restored = importFromJSON(obj, false, false);
       }
     }
   }catch(e){}
 
-  renderAll();
+  // 其次恢复纯文本数据
+  if(!restored){
+    try{
+      const saved = localStorage.getItem('fc3d_clean_v3');
+      if(saved){
+        $('rawInput').value = saved;
+        const recs = parseRaw(saved);
+        if(recs.length){
+          state.allData = recs;
+          $('rawInput').value = formatClean(recs);
+          setStatus(`已从本地恢复 ${recs.length} 期数据`);
+        }
+      }
+    }catch(e){}
+    renderAll();
+  }
 })();
 </script>
 </body>
